@@ -1,0 +1,3297 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Home Tuition Connect - Project Report Source Code Appendix (35 Pages)</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 18mm 15mm 18mm 15mm;
+    @bottom-center {
+      content: "Page " counter(page) " of 35";
+    }
+  }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    color: #222;
+    background-color: #f8f9fa;
+    margin: 0;
+    padding: 20px;
+    line-height: 1.35;
+  }
+  .page {
+    background: #fff;
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto 25px auto;
+    padding: 18mm 15mm 18mm 15mm;
+    box-sizing: border-box;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    position: relative;
+    page-break-after: always;
+    page-break-inside: avoid;
+  }
+  @media print {
+    body {
+      background: none;
+      padding: 0;
+    }
+    .page {
+      margin: 0;
+      box-shadow: none;
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      page-break-after: always;
+    }
+    .no-print {
+      display: none;
+    }
+  }
+  .report-header {
+    border-bottom: 2px solid #0d6efd;
+    padding-bottom: 6px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .report-title {
+    font-size: 11pt;
+    font-weight: bold;
+    color: #0b3d91;
+    text-transform: uppercase;
+  }
+  .page-number-tag {
+    font-size: 10pt;
+    font-weight: bold;
+    color: #0d6efd;
+    background: #e7f1ff;
+    padding: 2px 10px;
+    border-radius: 4px;
+    border: 1px solid #b6d4fe;
+  }
+  .module-tag {
+    font-size: 9.5pt;
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 4px;
+  }
+  .file-name {
+    font-size: 13pt;
+    font-weight: 700;
+    color: #212529;
+    margin-bottom: 4px;
+    font-family: Consolas, monospace;
+  }
+  .file-desc {
+    font-size: 9pt;
+    color: #555;
+    margin-bottom: 10px;
+    background: #f1f3f5;
+    padding: 6px 10px;
+    border-left: 3px solid #0d6efd;
+    border-radius: 2px;
+  }
+  pre {
+    background: #fdfdfd;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    padding: 10px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 8pt;
+    line-height: 1.25;
+    color: #1e1e1e;
+    overflow: hidden;
+    white-space: pre-wrap;
+    word-break: break-all;
+    margin: 0;
+    min-height: 220mm;
+  }
+  .notes-box {
+    margin-top: 8px;
+    font-size: 8.5pt;
+    color: #333;
+    background: #fff8e1;
+    border-left: 3px solid #ffb300;
+    padding: 4px 8px;
+  }
+  .instruction-bar {
+    max-width: 210mm;
+    margin: 0 auto 20px auto;
+    background: #d1e7dd;
+    border: 1px solid #a3cfbb;
+    color: #0f5132;
+    padding: 12px 16px;
+    border-radius: 6px;
+  }
+</style>
+</head>
+<body>
+
+<div class="instruction-bar no-print">
+  <strong>Project Report Code Appendix Ready!</strong><br />
+  &bull; <strong>To print or save as PDF:</strong> Press <code>Ctrl + P</code>, set Destination to <em>"Save as PDF"</em>, Paper Size to <em>A4</em>, Margins to <em>Default/None</em>.<br />
+  &bull; <strong>To import into Microsoft Word:</strong> Right click this HTML file &rarr; <em>Open With &rarr; Microsoft Word</em>, and all 35 pages will appear natively with page breaks!
+</div><div class="page">
+  <div class="report-header">
+    <div>
+      <div class="report-title">BCA 5th Semester Mini Project Report &bull; Source Code Appendix</div>
+      <div class="module-tag">Module 1: System Infrastructure & Database Configuration</div>
+    </div>
+    <div class="page-number-tag">Page 1 of 35</div>
+  </div>
+  <div class="file-name">Program.cs</div>
+  <div class="file-desc"><strong>Purpose:</strong> Application Entry Point, Dependency Injection, SQLite Service Registration & Cookie Middleware Pipeline</div>
+  <pre><code>using HomeTuitionConnect.Data;
+using HomeTuitionConnect.Repositories;
+using Microsoft.AspNetCore.Authentication.Cookies;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Add services to the container.
+builder.Services.AddControllersWithViews();
+
+// Register Database and Repositories
+builder.Services.AddSingleton&lt;IDatabaseHelper, DatabaseHelper&gt;();
+builder.Services.AddScoped&lt;IUserRepository, UserRepository&gt;();
+builder.Services.AddScoped&lt;ITuitionQueryRepository, TuitionQueryRepository&gt;();
+builder.Services.AddScoped&lt;IApplicationRepository, ApplicationRepository&gt;();
+builder.Services.AddScoped&lt;IAdminRepository, AdminRepository&gt;();
+
+// Configure Cookie Authentication &amp; Authorization
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =&gt;
+    {
+        options.LoginPath = &quot;/Account/Login&quot;;
+        options.AccessDeniedPath = &quot;/Home/AccessDenied&quot;;
+        options.LogoutPath = &quot;/Account/Logout&quot;;
+        options.ExpireTimeSpan = TimeSpan.FromDays(7);
+        options.SlidingExpiration = true;
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SameSite = SameSiteMode.Lax;
+        options.Cookie.Name = &quot;HomeTuitionConnect.Auth&quot;;
+    });
+
+builder.Services.AddAuthorization();
+
+var app = builder.Build();
+
+// Auto-initialize SQLite database schema and seed evaluation data
+using (var scope = app.Services.CreateScope())
+{
+    var dbHelper = scope.ServiceProvider.GetRequiredService&lt;IDatabaseHelper&gt;();
+    DbInitializer.Initialize(dbHelper);
+}
+
+// Configure the HTTP request pipeline.
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler(&quot;/Home/Error&quot;);
+    app.UseHsts();
+    app.UseHttpsRedirection();
+}
+app.UseStaticFiles();
+
+app.UseRouting();
+
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapControllerRoute(
+    name: &quot;default&quot;,
+    pattern: &quot;{controller=Home}/{action=Index}/{id?}&quot;);
+
+app.Run();</code></pre>
+  <div class="notes-box"><strong>Evaluation Viva Note:</strong> Configures Cookie Authentication, registers SQLite DatabaseHelper as Singleton and Repositories as Scoped dependencies. Invokes DbInitializer during startup.</div>
+</div><div class="page">
+  <div class="report-header">
+    <div>
+      <div class="report-title">BCA 5th Semester Mini Project Report &bull; Source Code Appendix</div>
+      <div class="module-tag">Module 1: System Infrastructure & Database Configuration</div>
+    </div>
+    <div class="page-number-tag">Page 2 of 35</div>
+  </div>
+  <div class="file-name">Data/DatabaseHelper.cs (Part 1)</div>
+  <div class="file-desc"><strong>Purpose:</strong> Database Abstraction Interface and Connection Management with Foreign Key Constraints</div>
+  <pre><code>using System.Data;
+using System.Reflection;
+using Microsoft.Data.Sqlite;
+
+namespace HomeTuitionConnect.Data
+{
+    public interface IDatabaseHelper
+    {
+        string ConnectionString { get; }
+        SqliteConnection CreateConnection();
+        Task&lt;int&gt; ExecuteNonQueryAsync(string sql, object? parameters = null, SqliteTransaction? transaction = null);
+        Task&lt;T?&gt; ExecuteScalarAsync&lt;T&gt;(string sql, object? parameters = null, SqliteTransaction? transaction = null);
+        Task&lt;List&lt;T&gt;&gt; QueryAsync&lt;T&gt;(string sql, Func&lt;SqliteDataReader, T&gt; map, object? parameters = null);
+        Task&lt;T?&gt; QuerySingleOrDefaultAsync&lt;T&gt;(string sql, Func&lt;SqliteDataReader, T&gt; map, object? parameters = null);
+    }
+
+    public class DatabaseHelper : IDatabaseHelper
+    {
+        private readonly string _connectionString;
+
+        public DatabaseHelper(IConfiguration configuration)
+        {
+            _connectionString = configuration.GetConnectionString(&quot;DefaultConnection&quot;) 
+                ?? &quot;Data Source=HomeTuitionConnect.db;Foreign Keys=True;Cache=Shared;&quot;;
+        }
+
+        public string ConnectionString =&gt; _connectionString;
+
+        public SqliteConnection CreateConnection()
+        {
+            var connection = new SqliteConnection(_connectionString);
+            if (connection.State != ConnectionState.Open)
+            {
+                connection.Open();
+                using var pragmaCmd = connection.CreateCommand();
+                pragmaCmd.CommandText = &quot;PRAGMA foreign_keys = ON;&quot;;
+                pragmaCmd.ExecuteNonQuery();
+            }
+            return connection;
+        }
+
+        public async Task&lt;int&gt; ExecuteNonQueryAsync(string sql, object? parameters = null, SqliteTransaction? transaction = null)
+        {
+            if (transaction != null)
+            {
+                using var cmd = transaction.Connection!.CreateCommand();
+                cmd.Transaction = transaction;
+                cmd.CommandText = sql;
+                AddParameters(cmd, parameters);
+                return await cmd.ExecuteNonQueryAsync();
+            }
+            else
+            {
+                using var conn = CreateConnection();
+                using var cmd = conn.CreateCommand();
+                cmd.CommandText = sql;
+                AddParameters(cmd, parameters);
+                return await cmd.ExecuteNonQueryAsync();
+            }
+        }
+
+        public async Task&lt;T?&gt; ExecuteScalarAsync&lt;T&gt;(string sql, object? parameters = null, SqliteTransaction? transaction = null)
+        {
+            if (transaction != null)
+            {
+                using var cmd = transaction.Connection!.CreateCommand();
+                cmd.Transaction = transaction;
+                cmd.CommandText = sql;
+                AddParameters(cmd, parameters);
+                var result = await cmd.ExecuteScalarAsync();
+                return ConvertScalar&lt;T&gt;(result);
+            }
+            else
+            {
+                using var conn = CreateConnection();</code></pre>
+  <div class="notes-box"><strong>Evaluation Viva Note:</strong> Manages SQLite connections, ensures PRAGMA foreign_keys = ON is enforced for every connection, and executes non-query commands.</div>
+</div><div class="page">
+  <div class="report-header">
+    <div>
+      <div class="report-title">BCA 5th Semester Mini Project Report &bull; Source Code Appendix</div>
+      <div class="module-tag">Module 1: System Infrastructure & Database Configuration</div>
+    </div>
+    <div class="page-number-tag">Page 3 of 35</div>
+  </div>
+  <div class="file-name">Data/DatabaseHelper.cs (Part 2)</div>
+  <div class="file-desc"><strong>Purpose:</strong> Asynchronous Query Handlers, Scalar Execution, and Dynamic Parameter Mapping</div>
+  <pre><code>                using var cmd = conn.CreateCommand();
+                cmd.CommandText = sql;
+                AddParameters(cmd, parameters);
+                var result = await cmd.ExecuteScalarAsync();
+                return ConvertScalar&lt;T&gt;(result);
+            }
+        }
+
+        public async Task&lt;List&lt;T&gt;&gt; QueryAsync&lt;T&gt;(string sql, Func&lt;SqliteDataReader, T&gt; map, object? parameters = null)
+        {
+            var results = new List&lt;T&gt;();
+            using var conn = CreateConnection();
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = sql;
+            AddParameters(cmd, parameters);
+
+            using var reader = await cmd.ExecuteReaderAsync();
+            while (await reader.ReadAsync())
+            {
+                results.Add(map(reader));
+            }
+
+            return results;
+        }
+
+        public async Task&lt;T?&gt; QuerySingleOrDefaultAsync&lt;T&gt;(string sql, Func&lt;SqliteDataReader, T&gt; map, object? parameters = null)
+        {
+            using var conn = CreateConnection();
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = sql;
+            AddParameters(cmd, parameters);
+
+            using var reader = await cmd.ExecuteReaderAsync();
+            if (await reader.ReadAsync())
+            {
+                return map(reader);
+            }
+
+            return default;
+        }
+
+        private static void AddParameters(SqliteCommand cmd, object? parameters)
+        {
+            if (parameters == null) return;
+
+            if (parameters is IEnumerable&lt;KeyValuePair&lt;string, object?&gt;&gt; dict)
+            {
+                foreach (var kvp in dict)
+                {
+                    var paramName = kvp.Key.StartsWith(&quot;@&quot;) ? kvp.Key : &quot;@&quot; + kvp.Key;
+                    cmd.Parameters.AddWithValue(paramName, kvp.Value ?? DBNull.Value);
+                }
+                return;
+            }
+
+            var properties = parameters.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance);
+            foreach (var prop in properties)
+            {
+                var value = prop.GetValue(parameters);
+                var paramName = &quot;@&quot; + prop.Name;
+                cmd.Parameters.AddWithValue(paramName, value ?? DBNull.Value);
+            }
+        }
+
+        private static T? ConvertScalar&lt;T&gt;(object? value)
+        {
+            if (value == null || value is DBNull)
+            {
+                return default;
+            }
+
+            var targetType = typeof(T);
+            var underlyingType = Nullable.GetUnderlyingType(targetType) ?? targetType;
+
+            return (T)Convert.ChangeType(value, underlyingType);
+        }
+    }
+}</code></pre>
+  <div class="notes-box"><strong>Evaluation Viva Note:</strong> Provides async wrappers for ExecuteScalar, generic QueryAsync with row-mapping delegates, and handles SQLite parameter reflection.</div>
+</div><div class="page">
+  <div class="report-header">
+    <div>
+      <div class="report-title">BCA 5th Semester Mini Project Report &bull; Source Code Appendix</div>
+      <div class="module-tag">Module 1: System Infrastructure & Database Configuration</div>
+    </div>
+    <div class="page-number-tag">Page 4 of 35</div>
+  </div>
+  <div class="file-name">Data/DbInitializer.cs (Part 1)</div>
+  <div class="file-desc"><strong>Purpose:</strong> Relational DDL Schema Initialization - Users, Parents, and Teachers Tables</div>
+  <pre><code>using Microsoft.Data.Sqlite;
+
+namespace HomeTuitionConnect.Data
+{
+    public static class DbInitializer
+    {
+        public static void Initialize(IDatabaseHelper dbHelper)
+        {
+            using var conn = dbHelper.CreateConnection();
+
+            // 1. Create tables
+            using (var cmd = conn.CreateCommand())
+            {
+                cmd.CommandText = @&quot;
+                    CREATE TABLE IF NOT EXISTS Users (
+                        UserID INTEGER PRIMARY KEY AUTOINCREMENT,
+                        Name TEXT NOT NULL,
+                        Email TEXT UNIQUE NOT NULL,
+                        Password TEXT NOT NULL,
+                        Phone TEXT NOT NULL,
+                        Role TEXT NOT NULL CHECK (Role IN (&#39;Parent&#39;, &#39;Teacher&#39;, &#39;Admin&#39;)),
+                        CreatedAt DATETIME DEFAULT CURRENT_TIMESTAMP
+                    );
+
+                    CREATE TABLE IF NOT EXISTS Parents (
+                        ParentID INTEGER PRIMARY KEY AUTOINCREMENT,
+                        UserID INTEGER UNIQUE NOT NULL REFERENCES Users(UserID) ON DELETE CASCADE,
+                        Address TEXT NOT NULL
+                    );
+
+                    CREATE TABLE IF NOT EXISTS Teachers (
+                        TeacherID INTEGER PRIMARY KEY AUTOINCREMENT,
+                        UserID INTEGER UNIQUE NOT NULL REFERENCES Users(UserID) ON DELETE CASCADE,
+                        Qualification TEXT NOT NULL,
+                        Subjects TEXT NOT NULL,
+                        Experience TEXT NOT NULL,
+                        Location TEXT NOT NULL,
+                        Fees REAL NOT NULL,
+                        Availability TEXT NOT NULL
+                    );
+
+                    CREATE TABLE IF NOT EXISTS TuitionQueries (
+                        QueryID INTEGER PRIMARY KEY AUTOINCREMENT,
+                        ParentID INTEGER NOT NULL REFERENCES Parents(ParentID) ON DELETE CASCADE,
+                        Class TEXT NOT NULL,
+                        Subject TEXT NOT NULL,
+                        Location TEXT NOT NULL,
+                        Budget REAL NOT NULL,
+                        PreferredTime TEXT NOT NULL,
+                        Description TEXT,
+                        Status TEXT NOT NULL DEFAULT &#39;Open&#39; CHECK (Status IN (&#39;Open&#39;, &#39;Assigned&#39;, &#39;Closed&#39;)),
+                        DatePosted DATETIME DEFAULT CURRENT_TIMESTAMP
+                    );
+
+                    CREATE TABLE IF NOT EXISTS Applications (
+                        ApplicationID INTEGER PRIMARY KEY AUTOINCREMENT,
+                        QueryID INTEGER NOT NULL REFERENCES TuitionQueries(QueryID) ON DELETE CASCADE,
+                        TeacherID INTEGER NOT NULL REFERENCES Teachers(TeacherID) ON DELETE CASCADE,
+                        Message TEXT NOT NULL,
+                        Status TEXT NOT NULL DEFAULT &#39;Pending&#39; CHECK (Status IN (&#39;Pending&#39;, &#39;Accepted&#39;, &#39;Rejected&#39;)),
+                        AppliedDate DATETIME DEFAULT CURRENT_TIMESTAMP,
+                        UNIQUE(QueryID, TeacherID)
+                    );
+                &quot;;
+                cmd.ExecuteNonQuery();
+            }
+
+            // 2. Check if admin exists; if not, seed evaluation data
+            using (var checkCmd = conn.CreateCommand())
+            {
+                checkCmd.CommandText = &quot;SELECT COUNT(*) FROM Users WHERE Role = &#39;Admin&#39;;&quot;;
+                var adminCount = Convert.ToInt64(checkCmd.ExecuteScalar());
+                if (adminCount == 0)
+                {
+                    SeedData(conn);
+                }
+            }</code></pre>
+  <div class="notes-box"><strong>Evaluation Viva Note:</strong> Creates Users table with Role check constraint ('Parent', 'Teacher', 'Admin'), Parents table, and Teachers table with cascading foreign keys.</div>
+</div><div class="page">
+  <div class="report-header">
+    <div>
+      <div class="report-title">BCA 5th Semester Mini Project Report &bull; Source Code Appendix</div>
+      <div class="module-tag">Module 1: System Infrastructure & Database Configuration</div>
+    </div>
+    <div class="page-number-tag">Page 5 of 35</div>
+  </div>
+  <div class="file-name">Data/DbInitializer.cs (Part 2)</div>
+  <div class="file-desc"><strong>Purpose:</strong> Relational DDL Schema Initialization - TuitionQueries and Applications Tables with Composite Constraints</div>
+  <pre><code>        }
+
+        private static void SeedData(SqliteConnection conn)
+        {
+            using var transaction = conn.BeginTransaction();
+
+            try
+            {
+                // Seed Admin: admin@hometuition.com / Admin@123
+                var adminHash = BCrypt.Net.BCrypt.HashPassword(&quot;Admin@123&quot;);
+                using (var cmd = conn.CreateCommand())
+                {
+                    cmd.Transaction = transaction;
+                    cmd.CommandText = @&quot;
+                        INSERT INTO Users (Name, Email, Password, Phone, Role)
+                        VALUES (&#39;System Administrator&#39;, &#39;admin@hometuition.com&#39;, @pwd, &#39;+91-9999988888&#39;, &#39;Admin&#39;);
+                    &quot;;
+                    cmd.Parameters.AddWithValue(&quot;@pwd&quot;, adminHash);
+                    cmd.ExecuteNonQuery();
+                }
+
+                // Seed Sample Parent: parent@hometuition.com / Parent@123
+                var parentHash = BCrypt.Net.BCrypt.HashPassword(&quot;Parent@123&quot;);
+                long parentUserId;
+                using (var cmd = conn.CreateCommand())
+                {
+                    cmd.Transaction = transaction;
+                    cmd.CommandText = @&quot;
+                        INSERT INTO Users (Name, Email, Password, Phone, Role)
+                        VALUES (&#39;Rajesh Sharma&#39;, &#39;parent@hometuition.com&#39;, @pwd, &#39;+91-9876543210&#39;, &#39;Parent&#39;);
+                        SELECT last_insert_rowid();
+                    &quot;;
+                    cmd.Parameters.AddWithValue(&quot;@pwd&quot;, parentHash);
+                    parentUserId = (long)cmd.ExecuteScalar()!;
+                }
+
+                long parentId;
+                using (var cmd = conn.CreateCommand())
+                {
+                    cmd.Transaction = transaction;
+                    cmd.CommandText = @&quot;
+                        INSERT INTO Parents (UserID, Address)
+                        VALUES (@userId, &#39;Flat 402, Sunshine Heights, Sector 14, Gurugram&#39;);
+                        SELECT last_insert_rowid();
+                    &quot;;
+                    cmd.Parameters.AddWithValue(&quot;@userId&quot;, parentUserId);
+                    parentId = (long)cmd.ExecuteScalar()!;
+                }
+
+                // Seed Sample Teacher 1: priya.maths@hometuition.com / Teacher@123
+                var teacher1Hash = BCrypt.Net.BCrypt.HashPassword(&quot;Teacher@123&quot;);
+                long teacher1UserId;
+                using (var cmd = conn.CreateCommand())
+                {
+                    cmd.Transaction = transaction;
+                    cmd.CommandText = @&quot;
+                        INSERT INTO Users (Name, Email, Password, Phone, Role)
+                        VALUES (&#39;Priya Verma&#39;, &#39;priya.maths@hometuition.com&#39;, @pwd, &#39;+91-9811223344&#39;, &#39;Teacher&#39;);
+                        SELECT last_insert_rowid();
+                    &quot;;
+                    cmd.Parameters.AddWithValue(&quot;@pwd&quot;, teacher1Hash);
+                    teacher1UserId = (long)cmd.ExecuteScalar()!;
+                }
+
+                long teacher1Id;
+                using (var cmd = conn.CreateCommand())
+                {
+                    cmd.Transaction = transaction;
+                    cmd.CommandText = @&quot;
+                        INSERT INTO Teachers (UserID, Qualification, Subjects, Experience, Location, Fees, Availability)
+                        VALUES (@userId, &#39;M.Sc Mathematics, B.Ed&#39;, &#39;Mathematics, Statistics, Algebra&#39;, &#39;5 Years&#39;, &#39;Gurugram, Delhi NCR&#39;, 8000.00, &#39;Weekday Evenings (4 PM - 8 PM)&#39;);
+                        SELECT last_insert_rowid();
+                    &quot;;
+                    cmd.Parameters.AddWithValue(&quot;@userId&quot;, teacher1UserId);
+                    teacher1Id = (long)cmd.ExecuteScalar()!;
+                }
+
+                // Seed Sample Teacher 2: rahul.science@hometuition.com / Teacher@123</code></pre>
+  <div class="notes-box"><strong>Evaluation Viva Note:</strong> Creates TuitionQueries with Status enum check, and Applications with UNIQUE(QueryID, TeacherID) preventing duplicate tutor bids.</div>
+</div><div class="page">
+  <div class="report-header">
+    <div>
+      <div class="report-title">BCA 5th Semester Mini Project Report &bull; Source Code Appendix</div>
+      <div class="module-tag">Module 1: System Infrastructure & Database Configuration</div>
+    </div>
+    <div class="page-number-tag">Page 6 of 35</div>
+  </div>
+  <div class="file-name">Data/DbInitializer.cs (Part 3)</div>
+  <div class="file-desc"><strong>Purpose:</strong> Database Seeding Routine - BCrypt Password Hashing and Seed Evaluation Records</div>
+  <pre><code>                var teacher2Hash = BCrypt.Net.BCrypt.HashPassword(&quot;Teacher@123&quot;);
+                long teacher2UserId;
+                using (var cmd = conn.CreateCommand())
+                {
+                    cmd.Transaction = transaction;
+                    cmd.CommandText = @&quot;
+                        INSERT INTO Users (Name, Email, Password, Phone, Role)
+                        VALUES (&#39;Rahul Sengupta&#39;, &#39;rahul.science@hometuition.com&#39;, @pwd, &#39;+91-9822334455&#39;, &#39;Teacher&#39;);
+                        SELECT last_insert_rowid();
+                    &quot;;
+                    cmd.Parameters.AddWithValue(&quot;@pwd&quot;, teacher2Hash);
+                    teacher2UserId = (long)cmd.ExecuteScalar()!;
+                }
+
+                long teacher2Id;
+                using (var cmd = conn.CreateCommand())
+                {
+                    cmd.Transaction = transaction;
+                    cmd.CommandText = @&quot;
+                        INSERT INTO Teachers (UserID, Qualification, Subjects, Experience, Location, Fees, Availability)
+                        VALUES (@userId, &#39;B.Tech, M.Tech (IIT Delhi)&#39;, &#39;Physics, Chemistry, General Science&#39;, &#39;4 Years&#39;, &#39;South Delhi, Noida&#39;, 9500.00, &#39;Weekends &amp; Weekday Afternoons&#39;);
+                        SELECT last_insert_rowid();
+                    &quot;;
+                    cmd.Parameters.AddWithValue(&quot;@userId&quot;, teacher2UserId);
+                    teacher2Id = (long)cmd.ExecuteScalar()!;
+                }
+
+                // Seed 3 Sample Tuition Queries for Parent
+                long query1Id;
+                using (var cmd = conn.CreateCommand())
+                {
+                    cmd.Transaction = transaction;
+                    cmd.CommandText = @&quot;
+                        INSERT INTO TuitionQueries (ParentID, Class, Subject, Location, Budget, PreferredTime, Description, Status)
+                        VALUES (@parentId, &#39;Class 10 (CBSE)&#39;, &#39;Mathematics &amp; Science&#39;, &#39;Sector 14, Gurugram&#39;, 8000.00, &#39;Mon-Wed-Fri, 5:00 PM - 6:30 PM&#39;, &#39;Looking for an experienced home tutor for Class 10 board exam preparation focusing on concepts and regular practice tests.&#39;, &#39;Open&#39;);
+                        SELECT last_insert_rowid();
+                    &quot;;
+                    cmd.Parameters.AddWithValue(&quot;@parentId&quot;, parentId);
+                    query1Id = (long)cmd.ExecuteScalar()!;
+                }
+
+                using (var cmd = conn.CreateCommand())
+                {
+                    cmd.Transaction = transaction;
+                    cmd.CommandText = @&quot;
+                        INSERT INTO TuitionQueries (ParentID, Class, Subject, Location, Budget, PreferredTime, Description, Status)
+                        VALUES (@parentId, &#39;Class 12 (CBSE)&#39;, &#39;Physics&#39;, &#39;DLF Phase 2, Gurugram&#39;, 9500.00, &#39;Tue-Thu-Sat, 6:00 PM - 7:30 PM&#39;, &#39;Targeting 95%+ in boards and JEE Mains physics foundations. Clear problem-solving methodology required.&#39;, &#39;Open&#39;);
+                    &quot;;
+                    cmd.Parameters.AddWithValue(&quot;@parentId&quot;, parentId);
+                    cmd.ExecuteNonQuery();
+                }
+
+                using (var cmd = conn.CreateCommand())
+                {
+                    cmd.Transaction = transaction;
+                    cmd.CommandText = @&quot;
+                        INSERT INTO TuitionQueries (ParentID, Class, Subject, Location, Budget, PreferredTime, Description, Status)
+                        VALUES (@parentId, &#39;Class 8 (ICSE)&#39;, &#39;English &amp; Social Studies&#39;, &#39;Sohna Road, Gurugram&#39;, 5500.00, &#39;Mon-Fri, 4:00 PM - 5:00 PM&#39;, &#39;Patient tutor required for daily homework assistance, grammar improvement, reading habits, and project guidance.&#39;, &#39;Open&#39;);
+                    &quot;;
+                    cmd.Parameters.AddWithValue(&quot;@parentId&quot;, parentId);
+                    cmd.ExecuteNonQuery();
+                }
+
+                // Add 1 sample application to Query 1 from Teacher 1 so the Parent dashboard shows an incoming application right away
+                using (var cmd = conn.CreateCommand())
+                {
+                    cmd.Transaction = transaction;
+                    cmd.CommandText = @&quot;
+                        INSERT INTO Applications (QueryID, TeacherID, Message, Status)
+                        VALUES (@queryId, @teacherId, &#39;Hello Mr. Sharma, I have 5+ years of experience teaching Class 10 CBSE Math and Science with a 100% first-division record. I live in Sector 14 Gurugram and would love to provide a free demo class.&#39;, &#39;Pending&#39;);
+                    &quot;;
+                    cmd.Parameters.AddWithValue(&quot;@queryId&quot;, query1Id);
+                    cmd.Parameters.AddWithValue(&quot;@teacherId&quot;, teacher1Id);
+                    cmd.ExecuteNonQuery();
+                }
+
+                transaction.Commit();
+            }
+            catch
+            {
+                transaction.Rollback();
+                throw;
+            }
+        }
+    }
+}</code></pre>
+  <div class="notes-box"><strong>Evaluation Viva Note:</strong> Seeds default administrator account (admin@hometuition.com), verified sample tutors, sample parents, and active tuition queries.</div>
+</div><div class="page">
+  <div class="report-header">
+    <div>
+      <div class="report-title">BCA 5th Semester Mini Project Report &bull; Source Code Appendix</div>
+      <div class="module-tag">Module 2: Domain Entities & Data Transfer Objects</div>
+    </div>
+    <div class="page-number-tag">Page 7 of 35</div>
+  </div>
+  <div class="file-name">Models/User.cs, Models/Parent.cs, Models/Teacher.cs</div>
+  <div class="file-desc"><strong>Purpose:</strong> Core Domain Entity Classes for User Identity and Specialized Profiles</div>
+  <pre><code>namespace HomeTuitionConnect.Models
+{
+    public class User
+    {
+        public int UserID { get; set; }
+        public string Name { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public string Password { get; set; } = string.Empty;
+        public string Phone { get; set; } = string.Empty;
+        public string Role { get; set; } = string.Empty; // &#39;Parent&#39;, &#39;Teacher&#39;, &#39;Admin&#39;
+        public DateTime CreatedAt { get; set; }
+    }
+}
+
+namespace HomeTuitionConnect.Models
+{
+    public class Parent
+    {
+        public int ParentID { get; set; }
+        public int UserID { get; set; }
+        public string Address { get; set; } = string.Empty;
+
+        // Navigation property for joined data
+        public User? User { get; set; }
+    }
+}
+
+namespace HomeTuitionConnect.Models
+{
+    public class Teacher
+    {
+        public int TeacherID { get; set; }
+        public int UserID { get; set; }
+        public string Qualification { get; set; } = string.Empty;
+        public string Subjects { get; set; } = string.Empty;
+        public string Experience { get; set; } = string.Empty;
+        public string Location { get; set; } = string.Empty;
+        public decimal Fees { get; set; }
+        public string Availability { get; set; } = string.Empty;
+
+        // Navigation property for joined data
+        public User? User { get; set; }
+    }
+}</code></pre>
+  <div class="notes-box"><strong>Evaluation Viva Note:</strong> Defines the core relational entities matching the SQLite schema with strong typing for User, Parent, and Teacher profile models.</div>
+</div><div class="page">
+  <div class="report-header">
+    <div>
+      <div class="report-title">BCA 5th Semester Mini Project Report &bull; Source Code Appendix</div>
+      <div class="module-tag">Module 2: Domain Entities & Data Transfer Objects</div>
+    </div>
+    <div class="page-number-tag">Page 8 of 35</div>
+  </div>
+  <div class="file-name">Models/TuitionQuery.cs, Models/Application.cs, Models/ErrorViewModel.cs</div>
+  <div class="file-desc"><strong>Purpose:</strong> Tuition Query Postings, Teacher Application Bids, and Error Representation Models</div>
+  <pre><code>namespace HomeTuitionConnect.Models
+{
+    public class TuitionQuery
+    {
+        public int QueryID { get; set; }
+        public int ParentID { get; set; }
+        public string Class { get; set; } = string.Empty;
+        public string Subject { get; set; } = string.Empty;
+        public string Location { get; set; } = string.Empty;
+        public decimal Budget { get; set; }
+        public string PreferredTime { get; set; } = string.Empty;
+        public string? Description { get; set; }
+        public string Status { get; set; } = &quot;Open&quot;; // &#39;Open&#39;, &#39;Assigned&#39;, &#39;Closed&#39;
+        public DateTime DatePosted { get; set; }
+
+        // Navigation / Joined Properties
+        public Parent? Parent { get; set; }
+        public User? ParentUser { get; set; }
+        public int ApplicationCount { get; set; }
+    }
+}
+
+namespace HomeTuitionConnect.Models
+{
+    public class Application
+    {
+        public int ApplicationID { get; set; }
+        public int QueryID { get; set; }
+        public int TeacherID { get; set; }
+        public string Message { get; set; } = string.Empty;
+        public string Status { get; set; } = &quot;Pending&quot;; // &#39;Pending&#39;, &#39;Accepted&#39;, &#39;Rejected&#39;
+        public DateTime AppliedDate { get; set; }
+
+        // Navigation / Joined Properties
+        public TuitionQuery? Query { get; set; }
+        public Teacher? Teacher { get; set; }
+        public User? TeacherUser { get; set; }
+        public User? ParentUser { get; set; }
+        public Parent? Parent { get; set; }
+    }
+}
+
+namespace HomeTuitionConnect.Models
+{
+    public class ErrorViewModel
+    {
+        public string? RequestId { get; set; }
+
+        public bool ShowRequestId =&gt; !string.IsNullOrEmpty(RequestId);
+    }
+}</code></pre>
+  <div class="notes-box"><strong>Evaluation Viva Note:</strong> Models tuition requirement attributes (budget, class, subject), tutor applications, and request tracing models.</div>
+</div><div class="page">
+  <div class="report-header">
+    <div>
+      <div class="report-title">BCA 5th Semester Mini Project Report &bull; Source Code Appendix</div>
+      <div class="module-tag">Module 2: Domain Entities & Data Transfer Objects</div>
+    </div>
+    <div class="page-number-tag">Page 9 of 35</div>
+  </div>
+  <div class="file-name">Models/ViewModels/RegisterViewModel.cs</div>
+  <div class="file-desc"><strong>Purpose:</strong> User Registration ViewModel with Declarative DataAnnotations and Role-Specific Validation</div>
+  <pre><code>using System.ComponentModel.DataAnnotations;
+
+namespace HomeTuitionConnect.Models.ViewModels
+{
+    public class RegisterViewModel : IValidatableObject
+    {
+        [Required(ErrorMessage = &quot;Full Name is required&quot;)]
+        [StringLength(100, MinimumLength = 2, ErrorMessage = &quot;Name must be between 2 and 100 characters&quot;)]
+        [Display(Name = &quot;Full Name&quot;)]
+        public string Name { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = &quot;Email address is required&quot;)]
+        [EmailAddress(ErrorMessage = &quot;Please enter a valid email address&quot;)]
+        public string Email { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = &quot;Password is required&quot;)]
+        [StringLength(100, MinimumLength = 6, ErrorMessage = &quot;Password must be at least 6 characters&quot;)]
+        [DataType(DataType.Password)]
+        public string Password { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = &quot;Please confirm your password&quot;)]
+        [DataType(DataType.Password)]
+        [Compare(&quot;Password&quot;, ErrorMessage = &quot;Passwords do not match&quot;)]
+        [Display(Name = &quot;Confirm Password&quot;)]
+        public string ConfirmPassword { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = &quot;Phone number is required&quot;)]
+        [Phone(ErrorMessage = &quot;Please enter a valid phone number&quot;)]
+        [Display(Name = &quot;Phone Number&quot;)]
+        public string Phone { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = &quot;Please select your role&quot;)]
+        public string Role { get; set; } = &quot;Parent&quot;; // &#39;Parent&#39; or &#39;Teacher&#39;
+
+        // Parent specific fields
+        [Display(Name = &quot;Home Address / Locality&quot;)]
+        public string? Address { get; set; }
+
+        // Teacher specific fields
+        [Display(Name = &quot;Highest Educational Qualification&quot;)]
+        public string? Qualification { get; set; }
+
+        [Display(Name = &quot;Subjects Offered&quot;)]
+        public string? Subjects { get; set; }
+
+        [Display(Name = &quot;Teaching Experience (Years/Details)&quot;)]
+        public string? Experience { get; set; }
+
+        [Display(Name = &quot;Preferred Teaching Location / Area&quot;)]
+        public string? Location { get; set; }
+
+        [Display(Name = &quot;Expected Monthly Fees (&#226;‚&#185;)&quot;)]
+        [Range(0, 1000000, ErrorMessage = &quot;Fees must be a positive amount&quot;)]
+        public decimal? Fees { get; set; }
+
+        [Display(Name = &quot;Teaching Availability (Days / Hours)&quot;)]
+        public string? Availability { get; set; }
+
+        public IEnumerable&lt;ValidationResult&gt; Validate(ValidationContext validationContext)
+        {
+            if (Role == &quot;Parent&quot;)
+            {
+                if (string.IsNullOrWhiteSpace(Address))
+                {
+                    yield return new ValidationResult(&quot;Address is required for Parents&quot;, new[] { nameof(Address) });
+                }
+            }
+            else if (Role == &quot;Teacher&quot;)
+            {
+                if (string.IsNullOrWhiteSpace(Qualification))
+                    yield return new ValidationResult(&quot;Qualification is required for Tutors&quot;, new[] { nameof(Qualification) });
+
+                if (string.IsNullOrWhiteSpace(Subjects))
+                    yield return new ValidationResult(&quot;Subjects are required for Tutors&quot;, new[] { nameof(Subjects) });
+
+                if (string.IsNullOrWhiteSpace(Experience))
+                    yield return new ValidationResult(&quot;Teaching Experience is required for Tutors&quot;, new[] { nameof(Experience) });
+
+                if (string.IsNullOrWhiteSpace(Location))
+                    yield return new ValidationResult(&quot;Preferred Location is required for Tutors&quot;, new[] { nameof(Location) });
+
+                if (!Fees.HasValue || Fees.Value &lt;= 0)
+                    yield return new ValidationResult(&quot;Please enter valid expected monthly fees&quot;, new[] { nameof(Fees) });
+
+                if (string.IsNullOrWhiteSpace(Availability))
+                    yield return new ValidationResult(&quot;Availability details are required for Tutors&quot;, new[] { nameof(Availability) });
+            }
+            else
+            {
+                yield return new ValidationResult(&quot;Invalid role selected. Must be Parent or Teacher.&quot;, new[] { nameof(Role) });
+            }
+        }
+    }
+}</code></pre>
+  <div class="notes-box"><strong>Evaluation Viva Note:</strong> Enforces rigorous validation rules: Phone regex, Email format, Password confirmation match, and dynamic Parent/Teacher required properties.</div>
+</div><div class="page">
+  <div class="report-header">
+    <div>
+      <div class="report-title">BCA 5th Semester Mini Project Report &bull; Source Code Appendix</div>
+      <div class="module-tag">Module 2: Domain Entities & Data Transfer Objects</div>
+    </div>
+    <div class="page-number-tag">Page 10 of 35</div>
+  </div>
+  <div class="file-name">Models/ViewModels/LoginViewModel.cs, LandingPageViewModel.cs, ApplyQueryViewModel.cs</div>
+  <div class="file-desc"><strong>Purpose:</strong> Authentication Credentials, Platform Metric Aggregation, and Teacher Proposal ViewModels</div>
+  <pre><code>using System.ComponentModel.DataAnnotations;
+
+namespace HomeTuitionConnect.Models.ViewModels
+{
+    public class LoginViewModel
+    {
+        [Required(ErrorMessage = &quot;Email address is required&quot;)]
+        [EmailAddress(ErrorMessage = &quot;Please enter a valid email address&quot;)]
+        public string Email { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = &quot;Password is required&quot;)]
+        [DataType(DataType.Password)]
+        public string Password { get; set; } = string.Empty;
+
+        public string? ReturnUrl { get; set; }
+    }
+}
+
+namespace HomeTuitionConnect.Models.ViewModels
+{
+    public class LandingPageViewModel
+    {
+        public int TotalTutors { get; set; }
+        public int OpenQueries { get; set; }
+        public int TotalParents { get; set; }
+        public int TotalApplications { get; set; }
+        public List&lt;TuitionQuery&gt; FeaturedQueries { get; set; } = new();
+    }
+}
+
+using System.ComponentModel.DataAnnotations;
+
+namespace HomeTuitionConnect.Models.ViewModels
+{
+    public class ApplyQueryViewModel
+    {
+        [Required]
+        public int QueryID { get; set; }
+
+        public TuitionQuery? Query { get; set; }
+
+        [Required(ErrorMessage = &quot;Please write a brief pitch/message to the parent&quot;)]
+        [StringLength(1000, MinimumLength = 10, ErrorMessage = &quot;Application pitch must be between 10 and 1000 characters&quot;)]
+        [Display(Name = &quot;Your Application Message / Pitch to Parent&quot;)]
+        public string Message { get; set; } = string.Empty;
+    }
+}</code></pre>
+  <div class="notes-box"><strong>Evaluation Viva Note:</strong> DTOs transferring data between controllers and views for authentication, landing metrics, and pitch submission.</div>
+</div><div class="page">
+  <div class="report-header">
+    <div>
+      <div class="report-title">BCA 5th Semester Mini Project Report &bull; Source Code Appendix</div>
+      <div class="module-tag">Module 2: Domain Entities & Data Transfer Objects</div>
+    </div>
+    <div class="page-number-tag">Page 11 of 35</div>
+  </div>
+  <div class="file-name">Models/ViewModels/PostQueryViewModel.cs, ParentDashboardViewModel.cs</div>
+  <div class="file-desc"><strong>Purpose:</strong> Tuition Posting Form Validation and Parent Dashboard Composite Summary</div>
+  <pre><code>using System.ComponentModel.DataAnnotations;
+
+namespace HomeTuitionConnect.Models.ViewModels
+{
+    public class PostQueryViewModel
+    {
+        [Required(ErrorMessage = &quot;Class / Grade is required (e.g. Class 10, Class 12, Grade 8)&quot;)]
+        [Display(Name = &quot;Class / Grade&quot;)]
+        [StringLength(50)]
+        public string Class { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = &quot;Subject(s) are required&quot;)]
+        [Display(Name = &quot;Subject(s) Needed&quot;)]
+        [StringLength(100)]
+        public string Subject { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = &quot;Location / Area is required&quot;)]
+        [Display(Name = &quot;Locality / Location&quot;)]
+        [StringLength(150)]
+        public string Location { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = &quot;Monthly Budget is required&quot;)]
+        [Range(100, 1000000, ErrorMessage = &quot;Please enter a realistic monthly budget (min &#226;‚&#185;100)&quot;)]
+        [Display(Name = &quot;Monthly Budget (&#226;‚&#185;)&quot;)]
+        public decimal Budget { get; set; }
+
+        [Required(ErrorMessage = &quot;Preferred Time / Days is required&quot;)]
+        [Display(Name = &quot;Preferred Timings &amp; Days&quot;)]
+        [StringLength(100)]
+        public string PreferredTime { get; set; } = string.Empty;
+
+        [Display(Name = &quot;Additional Requirements / Description&quot;)]
+        [StringLength(1000, ErrorMessage = &quot;Description cannot exceed 1000 characters&quot;)]
+        public string? Description { get; set; }
+    }
+}
+
+namespace HomeTuitionConnect.Models.ViewModels
+{
+    public class ParentDashboardViewModel
+    {
+        public User ParentUser { get; set; } = new();
+        public Parent ParentProfile { get; set; } = new();
+        public int TotalQueriesCount { get; set; }
+        public int OpenQueriesCount { get; set; }
+        public int AssignedQueriesCount { get; set; }
+        public int ClosedQueriesCount { get; set; }
+        public int TotalApplicationsReceived { get; set; }
+
+        public List&lt;ParentQueryItemViewModel&gt; Queries { get; set; } = new();
+    }
+
+    public class ParentQueryItemViewModel
+    {
+        public TuitionQuery Query { get; set; } = new();
+        public List&lt;ApplicationApplicantViewModel&gt; Applications { get; set; } = new();
+    }
+
+    public class ApplicationApplicantViewModel
+    {
+        public int ApplicationID { get; set; }
+        public int QueryID { get; set; }
+        public int TeacherID { get; set; }
+        public string TeacherName { get; set; } = string.Empty;
+        public string TeacherEmail { get; set; } = string.Empty;
+        public string TeacherPhone { get; set; } = string.Empty;
+        public string Qualification { get; set; } = string.Empty;
+        public string Subjects { get; set; } = string.Empty;
+        public string Experience { get; set; } = string.Empty;
+        public string Location { get; set; } = string.Empty;
+        public decimal Fees { get; set; }
+        public string Availability { get; set; } = string.Empty;
+        public string Message { get; set; } = string.Empty;
+        public string Status { get; set; } = &quot;Pending&quot;;
+        public DateTime AppliedDate { get; set; }
+    }
+}</code></pre>
+  <div class="notes-box"><strong>Evaluation Viva Note:</strong> Encapsulates query submission validation parameters (Budget range, Class levels) and parent dashboard metrics.</div>
+</div><div class="page">
+  <div class="report-header">
+    <div>
+      <div class="report-title">BCA 5th Semester Mini Project Report &bull; Source Code Appendix</div>
+      <div class="module-tag">Module 2: Domain Entities & Data Transfer Objects</div>
+    </div>
+    <div class="page-number-tag">Page 12 of 35</div>
+  </div>
+  <div class="file-name">Models/ViewModels/TeacherDashboardViewModel.cs, TeacherProfileViewModel.cs</div>
+  <div class="file-desc"><strong>Purpose:</strong> Teacher Portal Feed Filters, Application Tracker, and Profile Customization Models</div>
+  <pre><code>namespace HomeTuitionConnect.Models.ViewModels
+{
+    public class TeacherDashboardViewModel
+    {
+        public User TeacherUser { get; set; } = new();
+        public Teacher TeacherProfile { get; set; } = new();
+
+        // Search &amp; Filter criteria
+        public string? SearchClass { get; set; }
+        public string? SearchSubject { get; set; }
+        public string? SearchLocation { get; set; }
+
+        // Counts
+        public int TotalAvailableQueries { get; set; }
+        public int TotalMyApplications { get; set; }
+        public int AcceptedApplicationsCount { get; set; }
+        public int PendingApplicationsCount { get; set; }
+
+        // Open queries matching filter
+        public List&lt;TeacherQueryCardViewModel&gt; AvailableQueries { get; set; } = new();
+
+        // Applications submitted by this teacher
+        public List&lt;TeacherApplicationTrackerViewModel&gt; MyApplications { get; set; } = new();
+    }
+
+    public class TeacherQueryCardViewModel
+    {
+        public int QueryID { get; set; }
+        public string Class { get; set; } = string.Empty;
+        public string Subject { get; set; } = string.Empty;
+        public string Location { get; set; } = string.Empty;
+        public decimal Budget { get; set; }
+        public string PreferredTime { get; set; } = string.Empty;
+        public string? Description { get; set; }
+        public string Status { get; set; } = &quot;Open&quot;;
+        public DateTime DatePosted { get; set; }
+        public string ParentName { get; set; } = string.Empty;
+        public bool AlreadyApplied { get; set; }
+        public string? ApplicationStatus { get; set; }
+    }
+
+    public class TeacherApplicationTrackerViewModel
+    {
+        public int ApplicationID { get; set; }
+        public int QueryID { get; set; }
+        public string Class { get; set; } = string.Empty;
+        public string Subject { get; set; } = string.Empty;
+        public string QueryLocation { get; set; } = string.Empty;
+        public decimal Budget { get; set; }
+        public string PreferredTime { get; set; } = string.Empty;
+        public string Message { get; set; } = string.Empty;
+        public string Status { get; set; } = &quot;Pending&quot;;
+        public DateTime AppliedDate { get; set; }
+        public string ParentName { get; set; } = string.Empty;
+
+        // Revealed only if Status == &quot;Accepted&quot;
+        public string? ParentPhone { get; set; }
+        public string? ParentAddress { get; set; }
+    }
+}
+
+using System.ComponentModel.DataAnnotations;
+
+namespace HomeTuitionConnect.Models.ViewModels
+{
+    public class TeacherProfileViewModel
+    {
+        public int TeacherID { get; set; }
+        public int UserID { get; set; }
+
+        [Required(ErrorMessage = &quot;Full Name is required&quot;)]
+        [Display(Name = &quot;Full Name&quot;)]
+        public string Name { get; set; } = string.Empty;
+
+        [Display(Name = &quot;Email Address (Login ID)&quot;)]
+        public string Email { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = &quot;Phone number is required&quot;)]
+        [Phone(ErrorMessage = &quot;Valid phone number required&quot;)]
+        [Display(Name = &quot;Contact Phone Number&quot;)]
+        public string Phone { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = &quot;Highest Qualification is required&quot;)]
+        [Display(Name = &quot;Highest Educational Qualification&quot;)]
+        public string Qualification { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = &quot;Subjects offered are required&quot;)]
+        [Display(Name = &quot;Subjects Offered&quot;)]
+        public string Subjects { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = &quot;Teaching experience is required&quot;)]
+        [Display(Name = &quot;Teaching Experience&quot;)]
+        public string Experience { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = &quot;Preferred teaching location is required&quot;)]
+        [Display(Name = &quot;Preferred Teaching Location / Area&quot;)]
+        public string Location { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = &quot;Expected monthly fees are required&quot;)]
+        [Range(100, 1000000, ErrorMessage = &quot;Please enter valid fees&quot;)]
+        [Display(Name = &quot;Expected Monthly Fees (&#226;‚&#185;)&quot;)]
+        public decimal Fees { get; set; }
+
+        [Required(ErrorMessage = &quot;Availability schedule is required&quot;)]
+        [Display(Name = &quot;Teaching Availability (Days / Hours)&quot;)]
+        public string Availability { get; set; } = string.Empty;
+    }
+}</code></pre>
+  <div class="notes-box"><strong>Evaluation Viva Note:</strong> Powers the tutor dashboard with search filter criteria and manages editable teacher professional profiles.</div>
+</div><div class="page">
+  <div class="report-header">
+    <div>
+      <div class="report-title">BCA 5th Semester Mini Project Report &bull; Source Code Appendix</div>
+      <div class="module-tag">Module 3: Data Access Layer & Repositories</div>
+    </div>
+    <div class="page-number-tag">Page 13 of 35</div>
+  </div>
+  <div class="file-name">Repositories/IUserRepository.cs & Repositories/UserRepository.cs (Part 1)</div>
+  <div class="file-desc"><strong>Purpose:</strong> User Repository Contract and Lookup Logic by Email and Unique Identifier</div>
+  <pre><code>using HomeTuitionConnect.Models;
+using HomeTuitionConnect.Models.ViewModels;
+
+namespace HomeTuitionConnect.Repositories
+{
+    public interface IUserRepository
+    {
+        Task&lt;User?&gt; GetByEmailAsync(string email);
+        Task&lt;User?&gt; GetByIdAsync(int userId);
+        Task&lt;int&gt; RegisterUserAsync(RegisterViewModel model);
+        Task&lt;Parent?&gt; GetParentByUserIdAsync(int userId);
+        Task&lt;Teacher?&gt; GetTeacherByUserIdAsync(int userId);
+        Task&lt;TeacherProfileViewModel?&gt; GetTeacherProfileAsync(int userId);
+        Task&lt;bool&gt; UpdateTeacherProfileAsync(TeacherProfileViewModel model);
+        Task&lt;List&lt;AdminUserRowViewModel&gt;&gt; GetAllUsersWithDetailsAsync();
+        Task&lt;bool&gt; DeleteUserAsync(int userId);
+        Task&lt;bool&gt; EmailExistsAsync(string email);
+    }
+}
+
+// --- Implementation ---
+
+using HomeTuitionConnect.Data;
+using HomeTuitionConnect.Models;
+using HomeTuitionConnect.Models.ViewModels;
+using Microsoft.Data.Sqlite;
+
+namespace HomeTuitionConnect.Repositories
+{
+    public class UserRepository : IUserRepository
+    {
+        private readonly IDatabaseHelper _db;
+
+        public UserRepository(IDatabaseHelper db)
+        {
+            _db = db;
+        }
+
+        public async Task&lt;User?&gt; GetByEmailAsync(string email)
+        {
+            const string sql = @&quot;
+                SELECT UserID, Name, Email, Password, Phone, Role, CreatedAt 
+                FROM Users 
+                WHERE LOWER(Email) = LOWER(@Email);&quot;;
+
+            return await _db.QuerySingleOrDefaultAsync(sql, reader =&gt; new User
+            {
+                UserID = reader.GetInt32(reader.GetOrdinal(&quot;UserID&quot;)),
+                Name = reader.GetString(reader.GetOrdinal(&quot;Name&quot;)),
+                Email = reader.GetString(reader.GetOrdinal(&quot;Email&quot;)),
+                Password = reader.GetString(reader.GetOrdinal(&quot;Password&quot;)),
+                Phone = reader.GetString(reader.GetOrdinal(&quot;Phone&quot;)),
+                Role = reader.GetString(reader.GetOrdinal(&quot;Role&quot;)),
+                CreatedAt = reader.GetDateTime(reader.GetOrdinal(&quot;CreatedAt&quot;))
+            }, new { Email = email.Trim() });
+        }
+
+        public async Task&lt;User?&gt; GetByIdAsync(int userId)
+        {
+            const string sql = @&quot;
+                SELECT UserID, Name, Email, Password, Phone, Role, CreatedAt 
+                FROM Users 
+                WHERE UserID = @UserID;&quot;;
+
+            return await _db.QuerySingleOrDefaultAsync(sql, reader =&gt; new User
+            {
+                UserID = reader.GetInt32(reader.GetOrdinal(&quot;UserID&quot;)),
+                Name = reader.GetString(reader.GetOrdinal(&quot;Name&quot;)),
+                Email = reader.GetString(reader.GetOrdinal(&quot;Email&quot;)),
+                Password = reader.GetString(reader.GetOrdinal(&quot;Password&quot;)),
+                Phone = reader.GetString(reader.GetOrdinal(&quot;Phone&quot;)),
+                Role = reader.GetString(reader.GetOrdinal(&quot;Role&quot;)),
+                CreatedAt = reader.GetDateTime(reader.GetOrdinal(&quot;CreatedAt&quot;))
+            }, new { UserID = userId });
+        }
+
+        public async Task&lt;bool&gt; EmailExistsAsync(string email)
+        {</code></pre>
+  <div class="notes-box"><strong>Evaluation Viva Note:</strong> Defines interface methods for user identity and implements parameterized SQL queries preventing SQL Injection.</div>
+</div><div class="page">
+  <div class="report-header">
+    <div>
+      <div class="report-title">BCA 5th Semester Mini Project Report &bull; Source Code Appendix</div>
+      <div class="module-tag">Module 3: Data Access Layer & Repositories</div>
+    </div>
+    <div class="page-number-tag">Page 14 of 35</div>
+  </div>
+  <div class="file-name">Repositories/UserRepository.cs (Part 2)</div>
+  <div class="file-desc"><strong>Purpose:</strong> Atomic Transactional User Registration with BCrypt Password Hashing and Dual-Table Insertion</div>
+  <pre><code>            const string sql = &quot;SELECT COUNT(*) FROM Users WHERE LOWER(Email) = LOWER(@Email);&quot;;
+            var count = await _db.ExecuteScalarAsync&lt;long&gt;(sql, new { Email = email.Trim() });
+            return count &gt; 0;
+        }
+
+        public async Task&lt;int&gt; RegisterUserAsync(RegisterViewModel model)
+        {
+            using var conn = _db.CreateConnection();
+            using var transaction = conn.BeginTransaction();
+
+            try
+            {
+                var hashedPassword = BCrypt.Net.BCrypt.HashPassword(model.Password);
+
+                // 1. Insert User
+                long newUserId;
+                using (var cmd = conn.CreateCommand())
+                {
+                    cmd.Transaction = transaction;
+                    cmd.CommandText = @&quot;
+                        INSERT INTO Users (Name, Email, Password, Phone, Role)
+                        VALUES (@Name, @Email, @Password, @Phone, @Role);
+                        SELECT last_insert_rowid();&quot;;
+                    cmd.Parameters.AddWithValue(&quot;@Name&quot;, model.Name.Trim());
+                    cmd.Parameters.AddWithValue(&quot;@Email&quot;, model.Email.Trim().ToLower());
+                    cmd.Parameters.AddWithValue(&quot;@Password&quot;, hashedPassword);
+                    cmd.Parameters.AddWithValue(&quot;@Phone&quot;, model.Phone.Trim());
+                    cmd.Parameters.AddWithValue(&quot;@Role&quot;, model.Role);
+
+                    newUserId = (long)(await cmd.ExecuteScalarAsync())!;
+                }
+
+                // 2. Insert into Parents or Teachers table
+                if (model.Role == &quot;Parent&quot;)
+                {
+                    using var cmd = conn.CreateCommand();
+                    cmd.Transaction = transaction;
+                    cmd.CommandText = @&quot;
+                        INSERT INTO Parents (UserID, Address)
+                        VALUES (@UserID, @Address);&quot;;
+                    cmd.Parameters.AddWithValue(&quot;@UserID&quot;, newUserId);
+                    cmd.Parameters.AddWithValue(&quot;@Address&quot;, model.Address?.Trim() ?? string.Empty);
+                    await cmd.ExecuteNonQueryAsync();
+                }
+                else if (model.Role == &quot;Teacher&quot;)
+                {
+                    using var cmd = conn.CreateCommand();
+                    cmd.Transaction = transaction;
+                    cmd.CommandText = @&quot;
+                        INSERT INTO Teachers (UserID, Qualification, Subjects, Experience, Location, Fees, Availability)
+                        VALUES (@UserID, @Qualification, @Subjects, @Experience, @Location, @Fees, @Availability);&quot;;
+                    cmd.Parameters.AddWithValue(&quot;@UserID&quot;, newUserId);
+                    cmd.Parameters.AddWithValue(&quot;@Qualification&quot;, model.Qualification?.Trim() ?? string.Empty);
+                    cmd.Parameters.AddWithValue(&quot;@Subjects&quot;, model.Subjects?.Trim() ?? string.Empty);
+                    cmd.Parameters.AddWithValue(&quot;@Experience&quot;, model.Experience?.Trim() ?? string.Empty);
+                    cmd.Parameters.AddWithValue(&quot;@Location&quot;, model.Location?.Trim() ?? string.Empty);
+                    cmd.Parameters.AddWithValue(&quot;@Fees&quot;, model.Fees ?? 0);
+                    cmd.Parameters.AddWithValue(&quot;@Availability&quot;, model.Availability?.Trim() ?? string.Empty);
+                    await cmd.ExecuteNonQueryAsync();
+                }
+
+                transaction.Commit();
+                return (int)newUserId;
+            }
+            catch
+            {
+                transaction.Rollback();
+                throw;
+            }
+        }
+
+        public async Task&lt;Parent?&gt; GetParentByUserIdAsync(int userId)
+        {
+            const string sql = @&quot;
+                SELECT ParentID, UserID, Address 
+                FROM Parents 
+                WHERE UserID = @UserID;&quot;;
+
+            return await _db.QuerySingleOrDefaultAsync(sql, reader =&gt; new Parent
+            {</code></pre>
+  <div class="notes-box"><strong>Evaluation Viva Note:</strong> Executes an atomic transaction that registers a User, hashes the password via BCrypt, and creates the corresponding Parent or Teacher record.</div>
+</div><div class="page">
+  <div class="report-header">
+    <div>
+      <div class="report-title">BCA 5th Semester Mini Project Report &bull; Source Code Appendix</div>
+      <div class="module-tag">Module 3: Data Access Layer & Repositories</div>
+    </div>
+    <div class="page-number-tag">Page 15 of 35</div>
+  </div>
+  <div class="file-name">Repositories/UserRepository.cs (Part 3)</div>
+  <div class="file-desc"><strong>Purpose:</strong> Teacher Profile Retrieval, Profile Updates, and Cascade Account Deletion</div>
+  <pre><code>                ParentID = reader.GetInt32(reader.GetOrdinal(&quot;ParentID&quot;)),
+                UserID = reader.GetInt32(reader.GetOrdinal(&quot;UserID&quot;)),
+                Address = reader.GetString(reader.GetOrdinal(&quot;Address&quot;))
+            }, new { UserID = userId });
+        }
+
+        public async Task&lt;Teacher?&gt; GetTeacherByUserIdAsync(int userId)
+        {
+            const string sql = @&quot;
+                SELECT TeacherID, UserID, Qualification, Subjects, Experience, Location, Fees, Availability 
+                FROM Teachers 
+                WHERE UserID = @UserID;&quot;;
+
+            return await _db.QuerySingleOrDefaultAsync(sql, reader =&gt; new Teacher
+            {
+                TeacherID = reader.GetInt32(reader.GetOrdinal(&quot;TeacherID&quot;)),
+                UserID = reader.GetInt32(reader.GetOrdinal(&quot;UserID&quot;)),
+                Qualification = reader.GetString(reader.GetOrdinal(&quot;Qualification&quot;)),
+                Subjects = reader.GetString(reader.GetOrdinal(&quot;Subjects&quot;)),
+                Experience = reader.GetString(reader.GetOrdinal(&quot;Experience&quot;)),
+                Location = reader.GetString(reader.GetOrdinal(&quot;Location&quot;)),
+                Fees = Convert.ToDecimal(reader.GetDouble(reader.GetOrdinal(&quot;Fees&quot;))),
+                Availability = reader.GetString(reader.GetOrdinal(&quot;Availability&quot;))
+            }, new { UserID = userId });
+        }
+
+        public async Task&lt;TeacherProfileViewModel?&gt; GetTeacherProfileAsync(int userId)
+        {
+            const string sql = @&quot;
+                SELECT u.UserID, u.Name, u.Email, u.Phone,
+                       t.TeacherID, t.Qualification, t.Subjects, t.Experience, t.Location, t.Fees, t.Availability
+                FROM Users u
+                INNER JOIN Teachers t ON u.UserID = t.UserID
+                WHERE u.UserID = @UserID;&quot;;
+
+            return await _db.QuerySingleOrDefaultAsync(sql, reader =&gt; new TeacherProfileViewModel
+            {
+                UserID = reader.GetInt32(reader.GetOrdinal(&quot;UserID&quot;)),
+                Name = reader.GetString(reader.GetOrdinal(&quot;Name&quot;)),
+                Email = reader.GetString(reader.GetOrdinal(&quot;Email&quot;)),
+                Phone = reader.GetString(reader.GetOrdinal(&quot;Phone&quot;)),
+                TeacherID = reader.GetInt32(reader.GetOrdinal(&quot;TeacherID&quot;)),
+                Qualification = reader.GetString(reader.GetOrdinal(&quot;Qualification&quot;)),
+                Subjects = reader.GetString(reader.GetOrdinal(&quot;Subjects&quot;)),
+                Experience = reader.GetString(reader.GetOrdinal(&quot;Experience&quot;)),
+                Location = reader.GetString(reader.GetOrdinal(&quot;Location&quot;)),
+                Fees = Convert.ToDecimal(reader.GetDouble(reader.GetOrdinal(&quot;Fees&quot;))),
+                Availability = reader.GetString(reader.GetOrdinal(&quot;Availability&quot;))
+            }, new { UserID = userId });
+        }
+
+        public async Task&lt;bool&gt; UpdateTeacherProfileAsync(TeacherProfileViewModel model)
+        {
+            using var conn = _db.CreateConnection();
+            using var transaction = conn.BeginTransaction();
+
+            try
+            {
+                // Update Users table (Name, Phone)
+                using (var cmd = conn.CreateCommand())
+                {
+                    cmd.Transaction = transaction;
+                    cmd.CommandText = @&quot;
+                        UPDATE Users 
+                        SET Name = @Name, Phone = @Phone 
+                        WHERE UserID = @UserID;&quot;;
+                    cmd.Parameters.AddWithValue(&quot;@Name&quot;, model.Name.Trim());
+                    cmd.Parameters.AddWithValue(&quot;@Phone&quot;, model.Phone.Trim());
+                    cmd.Parameters.AddWithValue(&quot;@UserID&quot;, model.UserID);
+                    await cmd.ExecuteNonQueryAsync();
+                }
+
+                // Update Teachers table
+                using (var cmd = conn.CreateCommand())
+                {
+                    cmd.Transaction = transaction;
+                    cmd.CommandText = @&quot;
+                        UPDATE Teachers 
+                        SET Qualification = @Qualification,
+                            Subjects = @Subjects,
+                            Experience = @Experience,
+                            Location = @Location,
+                            Fees = @Fees,
+                            Availability = @Availability
+                        WHERE TeacherID = @TeacherID;&quot;;</code></pre>
+  <div class="notes-box"><strong>Evaluation Viva Note:</strong> Performs SQL joins across Users and Teachers tables for profile editing, and handles administrative account deletion.</div>
+</div><div class="page">
+  <div class="report-header">
+    <div>
+      <div class="report-title">BCA 5th Semester Mini Project Report &bull; Source Code Appendix</div>
+      <div class="module-tag">Module 3: Data Access Layer & Repositories</div>
+    </div>
+    <div class="page-number-tag">Page 16 of 35</div>
+  </div>
+  <div class="file-name">Repositories/ITuitionQueryRepository.cs & TuitionQueryRepository.cs (Part 1)</div>
+  <div class="file-desc"><strong>Purpose:</strong> Tuition Query Contract, Creation Logic, and Comprehensive Query Detail Fetching</div>
+  <pre><code>using HomeTuitionConnect.Models;
+using HomeTuitionConnect.Models.ViewModels;
+
+namespace HomeTuitionConnect.Repositories
+{
+    public interface ITuitionQueryRepository
+    {
+        Task&lt;int&gt; CreateQueryAsync(int parentId, PostQueryViewModel model);
+        Task&lt;TuitionQuery?&gt; GetQueryByIdAsync(int queryId);
+        Task&lt;List&lt;TuitionQuery&gt;&gt; GetQueriesByParentIdAsync(int parentId);
+        Task&lt;List&lt;TeacherQueryCardViewModel&gt;&gt; GetOpenQueriesForTeacherAsync(string? searchClass, string? searchSubject, string? searchLocation, int teacherId);
+        Task&lt;bool&gt; CloseQueryAsync(int queryId, int parentId);
+        Task&lt;bool&gt; DeleteQueryAsync(int queryId);
+        Task&lt;List&lt;TuitionQuery&gt;&gt; GetFeaturedQueriesAsync(int count);
+        Task&lt;List&lt;AdminQueryRowViewModel&gt;&gt; GetAllQueriesForAdminAsync();
+        Task&lt;(int total, int open, int assigned, int closed)&gt; GetCountsForParentAsync(int parentId);
+    }
+}
+
+// --- Implementation ---
+
+using HomeTuitionConnect.Data;
+using HomeTuitionConnect.Models;
+using HomeTuitionConnect.Models.ViewModels;
+
+namespace HomeTuitionConnect.Repositories
+{
+    public class TuitionQueryRepository : ITuitionQueryRepository
+    {
+        private readonly IDatabaseHelper _db;
+
+        public TuitionQueryRepository(IDatabaseHelper db)
+        {
+            _db = db;
+        }
+
+        public async Task&lt;int&gt; CreateQueryAsync(int parentId, PostQueryViewModel model)
+        {
+            const string sql = @&quot;
+                INSERT INTO TuitionQueries (ParentID, Class, Subject, Location, Budget, PreferredTime, Description, Status)
+                VALUES (@ParentID, @Class, @Subject, @Location, @Budget, @PreferredTime, @Description, &#39;Open&#39;);
+                SELECT last_insert_rowid();&quot;;
+
+            var id = await _db.ExecuteScalarAsync&lt;long&gt;(sql, new
+            {
+                ParentID = parentId,
+                Class = model.Class.Trim(),
+                Subject = model.Subject.Trim(),
+                Location = model.Location.Trim(),
+                Budget = model.Budget,
+                PreferredTime = model.PreferredTime.Trim(),
+                Description = model.Description?.Trim()
+            });
+
+            return (int)id;
+        }
+
+        public async Task&lt;TuitionQuery?&gt; GetQueryByIdAsync(int queryId)
+        {
+            const string sql = @&quot;
+                SELECT q.QueryID, q.ParentID, q.Class, q.Subject, q.Location, q.Budget, 
+                       q.PreferredTime, q.Description, q.Status, q.DatePosted,
+                       u.Name AS ParentName, u.Phone AS ParentPhone, u.Email AS ParentEmail,
+                       p.Address AS ParentAddress
+                FROM TuitionQueries q
+                INNER JOIN Parents p ON q.ParentID = p.ParentID
+                INNER JOIN Users u ON p.UserID = u.UserID
+                WHERE q.QueryID = @QueryID;&quot;;
+
+            return await _db.QuerySingleOrDefaultAsync(sql, reader =&gt; new TuitionQuery
+            {
+                QueryID = reader.GetInt32(reader.GetOrdinal(&quot;QueryID&quot;)),
+                ParentID = reader.GetInt32(reader.GetOrdinal(&quot;ParentID&quot;)),
+                Class = reader.GetString(reader.GetOrdinal(&quot;Class&quot;)),
+                Subject = reader.GetString(reader.GetOrdinal(&quot;Subject&quot;)),
+                Location = reader.GetString(reader.GetOrdinal(&quot;Location&quot;)),
+                Budget = Convert.ToDecimal(reader.GetDouble(reader.GetOrdinal(&quot;Budget&quot;))),
+                PreferredTime = reader.GetString(reader.GetOrdinal(&quot;PreferredTime&quot;)),
+                Description = reader.IsDBNull(reader.GetOrdinal(&quot;Description&quot;)) ? null : reader.GetString(reader.GetOrdinal(&quot;Description&quot;)),
+                Status = reader.GetString(reader.GetOrdinal(&quot;Status&quot;)),
+                DatePosted = reader.GetDateTime(reader.GetOrdinal(&quot;DatePosted&quot;)),
+                ParentUser = new User</code></pre>
+  <div class="notes-box"><strong>Evaluation Viva Note:</strong> Implements CreateQueryAsync and GetQueryByIdAsync with relational joins fetching parent contact details.</div>
+</div><div class="page">
+  <div class="report-header">
+    <div>
+      <div class="report-title">BCA 5th Semester Mini Project Report &bull; Source Code Appendix</div>
+      <div class="module-tag">Module 3: Data Access Layer & Repositories</div>
+    </div>
+    <div class="page-number-tag">Page 17 of 35</div>
+  </div>
+  <div class="file-name">Repositories/TuitionQueryRepository.cs (Part 2)</div>
+  <div class="file-desc"><strong>Purpose:</strong> Multi-Criteria Dynamic Search Engine for Tuition Requirements</div>
+  <pre><code>                {
+                    Name = reader.GetString(reader.GetOrdinal(&quot;ParentName&quot;)),
+                    Phone = reader.GetString(reader.GetOrdinal(&quot;ParentPhone&quot;)),
+                    Email = reader.GetString(reader.GetOrdinal(&quot;ParentEmail&quot;))
+                },
+                Parent = new Parent
+                {
+                    ParentID = reader.GetInt32(reader.GetOrdinal(&quot;ParentID&quot;)),
+                    Address = reader.GetString(reader.GetOrdinal(&quot;ParentAddress&quot;))
+                }
+            }, new { QueryID = queryId });
+        }
+
+        public async Task&lt;List&lt;TuitionQuery&gt;&gt; GetQueriesByParentIdAsync(int parentId)
+        {
+            const string sql = @&quot;
+                SELECT q.QueryID, q.ParentID, q.Class, q.Subject, q.Location, q.Budget, 
+                       q.PreferredTime, q.Description, q.Status, q.DatePosted,
+                       (SELECT COUNT(*) FROM Applications a WHERE a.QueryID = q.QueryID) AS ApplicationCount
+                FROM TuitionQueries q
+                WHERE q.ParentID = @ParentID
+                ORDER BY q.DatePosted DESC;&quot;;
+
+            return await _db.QueryAsync(sql, reader =&gt; new TuitionQuery
+            {
+                QueryID = reader.GetInt32(reader.GetOrdinal(&quot;QueryID&quot;)),
+                ParentID = reader.GetInt32(reader.GetOrdinal(&quot;ParentID&quot;)),
+                Class = reader.GetString(reader.GetOrdinal(&quot;Class&quot;)),
+                Subject = reader.GetString(reader.GetOrdinal(&quot;Subject&quot;)),
+                Location = reader.GetString(reader.GetOrdinal(&quot;Location&quot;)),
+                Budget = Convert.ToDecimal(reader.GetDouble(reader.GetOrdinal(&quot;Budget&quot;))),
+                PreferredTime = reader.GetString(reader.GetOrdinal(&quot;PreferredTime&quot;)),
+                Description = reader.IsDBNull(reader.GetOrdinal(&quot;Description&quot;)) ? null : reader.GetString(reader.GetOrdinal(&quot;Description&quot;)),
+                Status = reader.GetString(reader.GetOrdinal(&quot;Status&quot;)),
+                DatePosted = reader.GetDateTime(reader.GetOrdinal(&quot;DatePosted&quot;)),
+                ApplicationCount = reader.GetInt32(reader.GetOrdinal(&quot;ApplicationCount&quot;))
+            }, new { ParentID = parentId });
+        }
+
+        public async Task&lt;List&lt;TeacherQueryCardViewModel&gt;&gt; GetOpenQueriesForTeacherAsync(
+            string? searchClass, string? searchSubject, string? searchLocation, int teacherId)
+        {
+            var sql = @&quot;
+                SELECT q.QueryID, q.Class, q.Subject, q.Location, q.Budget, 
+                       q.PreferredTime, q.Description, q.Status, q.DatePosted,
+                       u.Name AS ParentName,
+                       CASE WHEN app.ApplicationID IS NOT NULL THEN 1 ELSE 0 END AS AlreadyApplied,
+                       app.Status AS ApplicationStatus
+                FROM TuitionQueries q
+                INNER JOIN Parents p ON q.ParentID = p.ParentID
+                INNER JOIN Users u ON p.UserID = u.UserID
+                LEFT JOIN Applications app ON q.QueryID = app.QueryID AND app.TeacherID = @TeacherID
+                WHERE q.Status = &#39;Open&#39;&quot;;
+
+            var parameters = new Dictionary&lt;string, object?&gt;
+            {
+                { &quot;TeacherID&quot;, teacherId }
+            };
+
+            if (!string.IsNullOrWhiteSpace(searchClass))
+            {
+                sql += &quot; AND LOWER(q.Class) LIKE @SearchClass&quot;;
+                parameters.Add(&quot;SearchClass&quot;, &quot;%&quot; + searchClass.Trim().ToLower() + &quot;%&quot;);
+            }
+
+            if (!string.IsNullOrWhiteSpace(searchSubject))
+            {
+                sql += &quot; AND LOWER(q.Subject) LIKE @SearchSubject&quot;;
+                parameters.Add(&quot;SearchSubject&quot;, &quot;%&quot; + searchSubject.Trim().ToLower() + &quot;%&quot;);
+            }
+
+            if (!string.IsNullOrWhiteSpace(searchLocation))
+            {
+                sql += &quot; AND LOWER(q.Location) LIKE @SearchLocation&quot;;
+                parameters.Add(&quot;SearchLocation&quot;, &quot;%&quot; + searchLocation.Trim().ToLower() + &quot;%&quot;);
+            }
+
+            sql += &quot; ORDER BY q.DatePosted DESC;&quot;;
+
+            return await _db.QueryAsync(sql, reader =&gt; new TeacherQueryCardViewModel
+            {
+                QueryID = reader.GetInt32(reader.GetOrdinal(&quot;QueryID&quot;)),
+                Class = reader.GetString(reader.GetOrdinal(&quot;Class&quot;)),
+                Subject = reader.GetString(reader.GetOrdinal(&quot;Subject&quot;)),
+                Location = reader.GetString(reader.GetOrdinal(&quot;Location&quot;)),</code></pre>
+  <div class="notes-box"><strong>Evaluation Viva Note:</strong> Builds dynamic WHERE clauses in SQLite to filter open queries by class, subject, and geographic location.</div>
+</div><div class="page">
+  <div class="report-header">
+    <div>
+      <div class="report-title">BCA 5th Semester Mini Project Report &bull; Source Code Appendix</div>
+      <div class="module-tag">Module 3: Data Access Layer & Repositories</div>
+    </div>
+    <div class="page-number-tag">Page 18 of 35</div>
+  </div>
+  <div class="file-name">Repositories/TuitionQueryRepository.cs (Part 3)</div>
+  <div class="file-desc"><strong>Purpose:</strong> Parent Query Listings, Status Transitions (Open/Assigned/Closed), and Counter Queries</div>
+  <pre><code>                Budget = Convert.ToDecimal(reader.GetDouble(reader.GetOrdinal(&quot;Budget&quot;))),
+                PreferredTime = reader.GetString(reader.GetOrdinal(&quot;PreferredTime&quot;)),
+                Description = reader.IsDBNull(reader.GetOrdinal(&quot;Description&quot;)) ? null : reader.GetString(reader.GetOrdinal(&quot;Description&quot;)),
+                Status = reader.GetString(reader.GetOrdinal(&quot;Status&quot;)),
+                DatePosted = reader.GetDateTime(reader.GetOrdinal(&quot;DatePosted&quot;)),
+                ParentName = reader.GetString(reader.GetOrdinal(&quot;ParentName&quot;)),
+                AlreadyApplied = reader.GetInt32(reader.GetOrdinal(&quot;AlreadyApplied&quot;)) == 1,
+                ApplicationStatus = reader.IsDBNull(reader.GetOrdinal(&quot;ApplicationStatus&quot;)) ? null : reader.GetString(reader.GetOrdinal(&quot;ApplicationStatus&quot;))
+            }, parameters);
+        }
+
+        public async Task&lt;bool&gt; CloseQueryAsync(int queryId, int parentId)
+        {
+            const string sql = @&quot;
+                UPDATE TuitionQueries 
+                SET Status = &#39;Closed&#39; 
+                WHERE QueryID = @QueryID AND ParentID = @ParentID;&quot;;
+
+            var rows = await _db.ExecuteNonQueryAsync(sql, new { QueryID = queryId, ParentID = parentId });
+            return rows &gt; 0;
+        }
+
+        public async Task&lt;bool&gt; DeleteQueryAsync(int queryId)
+        {
+            const string sql = &quot;DELETE FROM TuitionQueries WHERE QueryID = @QueryID;&quot;;
+            var rows = await _db.ExecuteNonQueryAsync(sql, new { QueryID = queryId });
+            return rows &gt; 0;
+        }
+
+        public async Task&lt;List&lt;TuitionQuery&gt;&gt; GetFeaturedQueriesAsync(int count)
+        {
+            const string sql = @&quot;
+                SELECT q.QueryID, q.ParentID, q.Class, q.Subject, q.Location, q.Budget, 
+                       q.PreferredTime, q.Description, q.Status, q.DatePosted,
+                       u.Name AS ParentName
+                FROM TuitionQueries q
+                INNER JOIN Parents p ON q.ParentID = p.ParentID
+                INNER JOIN Users u ON p.UserID = u.UserID
+                WHERE q.Status = &#39;Open&#39;
+                ORDER BY q.DatePosted DESC
+                LIMIT @Limit;&quot;;
+
+            return await _db.QueryAsync(sql, reader =&gt; new TuitionQuery
+            {
+                QueryID = reader.GetInt32(reader.GetOrdinal(&quot;QueryID&quot;)),
+                ParentID = reader.GetInt32(reader.GetOrdinal(&quot;ParentID&quot;)),
+                Class = reader.GetString(reader.GetOrdinal(&quot;Class&quot;)),
+                Subject = reader.GetString(reader.GetOrdinal(&quot;Subject&quot;)),
+                Location = reader.GetString(reader.GetOrdinal(&quot;Location&quot;)),
+                Budget = Convert.ToDecimal(reader.GetDouble(reader.GetOrdinal(&quot;Budget&quot;))),
+                PreferredTime = reader.GetString(reader.GetOrdinal(&quot;PreferredTime&quot;)),
+                Description = reader.IsDBNull(reader.GetOrdinal(&quot;Description&quot;)) ? null : reader.GetString(reader.GetOrdinal(&quot;Description&quot;)),
+                Status = reader.GetString(reader.GetOrdinal(&quot;Status&quot;)),
+                DatePosted = reader.GetDateTime(reader.GetOrdinal(&quot;DatePosted&quot;)),
+                ParentUser = new User
+                {
+                    Name = reader.GetString(reader.GetOrdinal(&quot;ParentName&quot;))
+                }
+            }, new { Limit = count });
+        }
+
+        public async Task&lt;List&lt;AdminQueryRowViewModel&gt;&gt; GetAllQueriesForAdminAsync()
+        {
+            const string sql = @&quot;
+                SELECT q.QueryID, q.ParentID, q.Class, q.Subject, q.Location, q.Budget,
+                       q.PreferredTime, q.Status, q.DatePosted,
+                       u.Name AS ParentName, u.Email AS ParentEmail,
+                       (SELECT COUNT(*) FROM Applications a WHERE a.QueryID = q.QueryID) AS ApplicationCount
+                FROM TuitionQueries q
+                INNER JOIN Parents p ON q.ParentID = p.ParentID
+                INNER JOIN Users u ON p.UserID = u.UserID
+                ORDER BY q.DatePosted DESC;&quot;;
+
+            return await _db.QueryAsync(sql, reader =&gt; new AdminQueryRowViewModel
+            {
+                QueryID = reader.GetInt32(reader.GetOrdinal(&quot;QueryID&quot;)),
+                ParentID = reader.GetInt32(reader.GetOrdinal(&quot;ParentID&quot;)),
+                Class = reader.GetString(reader.GetOrdinal(&quot;Class&quot;)),
+                Subject = reader.GetString(reader.GetOrdinal(&quot;Subject&quot;)),
+                Location = reader.GetString(reader.GetOrdinal(&quot;Location&quot;)),</code></pre>
+  <div class="notes-box"><strong>Evaluation Viva Note:</strong> Handles lifecycle transitions of tuition queries and aggregates real-time metrics for parent dashboards.</div>
+</div><div class="page">
+  <div class="report-header">
+    <div>
+      <div class="report-title">BCA 5th Semester Mini Project Report &bull; Source Code Appendix</div>
+      <div class="module-tag">Module 3: Data Access Layer & Repositories</div>
+    </div>
+    <div class="page-number-tag">Page 19 of 35</div>
+  </div>
+  <div class="file-name">Repositories/IApplicationRepository.cs & ApplicationRepository.cs (Part 1)</div>
+  <div class="file-desc"><strong>Purpose:</strong> Application Repository Contract, Submission Engine, and Applicant Retrieval</div>
+  <pre><code>using HomeTuitionConnect.Models.ViewModels;
+
+namespace HomeTuitionConnect.Repositories
+{
+    public interface IApplicationRepository
+    {
+        Task&lt;int&gt; CreateApplicationAsync(int queryId, int teacherId, string message);
+        Task&lt;bool&gt; HasTeacherAppliedAsync(int queryId, int teacherId);
+        Task&lt;List&lt;ApplicationApplicantViewModel&gt;&gt; GetApplicationsForQueryAsync(int queryId);
+        Task&lt;List&lt;TeacherApplicationTrackerViewModel&gt;&gt; GetApplicationsByTeacherIdAsync(int teacherId);
+        Task&lt;bool&gt; AcceptApplicationAsync(int applicationId, int parentId);
+        Task&lt;bool&gt; RejectApplicationAsync(int applicationId, int parentId);
+        Task&lt;List&lt;AdminApplicationRowViewModel&gt;&gt; GetAllApplicationsForAdminAsync();
+        Task&lt;int&gt; GetTotalApplicationsCountAsync();
+    }
+}
+
+// --- Implementation ---
+
+using HomeTuitionConnect.Data;
+using HomeTuitionConnect.Models.ViewModels;
+
+namespace HomeTuitionConnect.Repositories
+{
+    public class ApplicationRepository : IApplicationRepository
+    {
+        private readonly IDatabaseHelper _db;
+
+        public ApplicationRepository(IDatabaseHelper db)
+        {
+            _db = db;
+        }
+
+        public async Task&lt;int&gt; CreateApplicationAsync(int queryId, int teacherId, string message)
+        {
+            const string sql = @&quot;
+                INSERT INTO Applications (QueryID, TeacherID, Message, Status)
+                VALUES (@QueryID, @TeacherID, @Message, &#39;Pending&#39;);
+                SELECT last_insert_rowid();&quot;;
+
+            var id = await _db.ExecuteScalarAsync&lt;long&gt;(sql, new
+            {
+                QueryID = queryId,
+                TeacherID = teacherId,
+                Message = message.Trim()
+            });
+
+            return (int)id;
+        }
+
+        public async Task&lt;bool&gt; HasTeacherAppliedAsync(int queryId, int teacherId)
+        {
+            const string sql = @&quot;
+                SELECT COUNT(*) 
+                FROM Applications 
+                WHERE QueryID = @QueryID AND TeacherID = @TeacherID;&quot;;
+
+            var count = await _db.ExecuteScalarAsync&lt;long&gt;(sql, new
+            {
+                QueryID = queryId,
+                TeacherID = teacherId
+            });
+
+            return count &gt; 0;
+        }
+
+        public async Task&lt;List&lt;ApplicationApplicantViewModel&gt;&gt; GetApplicationsForQueryAsync(int queryId)
+        {
+            const string sql = @&quot;
+                SELECT a.ApplicationID, a.QueryID, a.TeacherID, a.Message, a.Status, a.AppliedDate,
+                       u.Name AS TeacherName, u.Email AS TeacherEmail, u.Phone AS TeacherPhone,
+                       t.Qualification, t.Subjects, t.Experience, t.Location, t.Fees, t.Availability
+                FROM Applications a
+                INNER JOIN Teachers t ON a.TeacherID = t.TeacherID
+                INNER JOIN Users u ON t.UserID = u.UserID
+                WHERE a.QueryID = @QueryID
+                ORDER BY a.AppliedDate DESC;&quot;;
+
+            return await _db.QueryAsync(sql, reader =&gt; new ApplicationApplicantViewModel
+            {
+                ApplicationID = reader.GetInt32(reader.GetOrdinal(&quot;ApplicationID&quot;)),
+                QueryID = reader.GetInt32(reader.GetOrdinal(&quot;QueryID&quot;)),
+                TeacherID = reader.GetInt32(reader.GetOrdinal(&quot;TeacherID&quot;)),
+                Message = reader.GetString(reader.GetOrdinal(&quot;Message&quot;)),
+                Status = reader.GetString(reader.GetOrdinal(&quot;Status&quot;)),</code></pre>
+  <div class="notes-box"><strong>Evaluation Viva Note:</strong> Enforces application rules, prevents duplicate applications by the same tutor, and queries applicants for parents.</div>
+</div><div class="page">
+  <div class="report-header">
+    <div>
+      <div class="report-title">BCA 5th Semester Mini Project Report &bull; Source Code Appendix</div>
+      <div class="module-tag">Module 3: Data Access Layer & Repositories</div>
+    </div>
+    <div class="page-number-tag">Page 20 of 35</div>
+  </div>
+  <div class="file-name">Repositories/ApplicationRepository.cs (Part 2) & Repositories/AdminRepository.cs</div>
+  <div class="file-desc"><strong>Purpose:</strong> Atomic Tutor Acceptance Transaction and Admin Platform Metrics Aggregation</div>
+  <pre><code>        {
+            using var conn = _db.CreateConnection();
+            using var transaction = conn.BeginTransaction();
+
+            try
+            {
+                // Verify application belongs to parent&#39;s query
+                long queryId;
+                using (var checkCmd = conn.CreateCommand())
+                {
+                    checkCmd.Transaction = transaction;
+                    checkCmd.CommandText = @&quot;
+                        SELECT a.QueryID 
+                        FROM Applications a
+                        INNER JOIN TuitionQueries q ON a.QueryID = q.QueryID
+                        WHERE a.ApplicationID = @AppID AND q.ParentID = @ParentID;&quot;;
+                    checkCmd.Parameters.AddWithValue(&quot;@AppID&quot;, applicationId);
+                    checkCmd.Parameters.AddWithValue(&quot;@ParentID&quot;, parentId);
+                    var qResult = await checkCmd.ExecuteScalarAsync();
+                    if (qResult == null) return false;
+                    queryId = (long)qResult;
+                }
+
+                // 1. Mark this application as &#39;Accepted&#39;
+                using (var cmd = conn.CreateCommand())
+                {
+                    cmd.Transaction = transaction;
+                    cmd.CommandText = &quot;UPDATE Applications SET Status = &#39;Accepted&#39; WHERE ApplicationID = @AppID;&quot;;
+                    cmd.Parameters.AddWithValue(&quot;@AppID&quot;, applicationId);
+                    await cmd.ExecuteNonQueryAsync();
+                }
+
+                // 2. Mark Query as &#39;Assigned&#39;
+                using (var cmd = conn.CreateCommand())
+                {
+                    cmd.Transaction = transaction;
+                    cmd.CommandText = &quot;UPDATE TuitionQueries SET Status = &#39;Assigned&#39; WHERE QueryID = @QueryID;&quot;;
+                    cmd.Parameters.AddWithValue(&quot;@QueryID&quot;, queryId);
+                    await cmd.ExecuteNonQueryAsync();
+                }
+
+                // 3. Mark other pending applications for this query as &#39;Rejected&#39;
+                using (var cmd = conn.CreateCommand())
+                {
+                    cmd.Transaction = transaction;
+                    cmd.CommandText = @&quot;
+                        UPDATE Applications 
+                        SET Status = &#39;Rejected&#39; 
+                        WHERE QueryID = @QueryID AND ApplicationID != @AppID AND Status = &#39;Pending&#39;;&quot;;
+                    cmd.Parameters.AddWithValue(&quot;@QueryID&quot;, queryId);
+                    cmd.Parameters.AddWithValue(&quot;@AppID&quot;, applicationId);
+                    await cmd.ExecuteNonQueryAsync();
+                }
+
+                transaction.Commit();
+                return true;
+            }
+            catch
+            {
+                transaction.Rollback();
+                throw;
+            }
+        }
+
+// --- Admin Analytics Repository ---
+
+using HomeTuitionConnect.Data;
+using HomeTuitionConnect.Models.ViewModels;
+
+namespace HomeTuitionConnect.Repositories
+{
+    public class AdminRepository : IAdminRepository
+    {
+        private readonly IDatabaseHelper _db;
+        private readonly IUserRepository _userRepo;
+        private readonly ITuitionQueryRepository _queryRepo;
+        private readonly IApplicationRepository _appRepo;
+
+        public AdminRepository(
+            IDatabaseHelper db,
+            IUserRepository userRepo,
+            ITuitionQueryRepository queryRepo,
+            IApplicationRepository appRepo)
+        {
+            _db = db;
+            _userRepo = userRepo;
+            _queryRepo = queryRepo;
+            _appRepo = appRepo;
+        }
+
+        public async Task&lt;AdminDashboardViewModel&gt; GetAdminDashboardDataAsync(int currentAdminUserId)
+        {
+            var model = new AdminDashboardViewModel
+            {
+                CurrentAdminUserId = currentAdminUserId
+            };
+
+            // Metrics queries
+            const string statsSql = @&quot;
+                SELECT 
+                    (SELECT COUNT(*) FROM Users) AS TotalUsers,
+                    (SELECT COUNT(*) FROM Users WHERE Role = &#39;Parent&#39;) AS TotalParents,
+                    (SELECT COUNT(*) FROM Users WHERE Role = &#39;Teacher&#39;) AS TotalTeachers,
+                    (SELECT COUNT(*) FROM TuitionQueries WHERE Status = &#39;Open&#39;) AS OpenQueries,
+                    (SELECT COUNT(*) FROM TuitionQueries) AS TotalQueries,
+                    (SELECT COUNT(*) FROM Applications) AS TotalApplications;&quot;;
+
+            using var conn = _db.CreateConnection();
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = statsSql;
+            using var reader = await cmd.ExecuteReaderAsync();
+            if (await reader.ReadAsync())</code></pre>
+  <div class="notes-box"><strong>Evaluation Viva Note:</strong> Performs transactional acceptance: assigns tutor, marks query 'Assigned', rejects competing applicants, and computes admin platform counts.</div>
+</div><div class="page">
+  <div class="report-header">
+    <div>
+      <div class="report-title">BCA 5th Semester Mini Project Report &bull; Source Code Appendix</div>
+      <div class="module-tag">Module 4: Business Logic & Controllers</div>
+    </div>
+    <div class="page-number-tag">Page 21 of 35</div>
+  </div>
+  <div class="file-name">Controllers/AccountController.cs (Part 1)</div>
+  <div class="file-desc"><strong>Purpose:</strong> Authentication Controller - Secure Login Action and Claims Identity Cookie Generation</div>
+  <pre><code>using System.Security.Claims;
+using HomeTuitionConnect.Models.ViewModels;
+using HomeTuitionConnect.Repositories;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Mvc;
+
+namespace HomeTuitionConnect.Controllers
+{
+    public class AccountController : Controller
+    {
+        private readonly IUserRepository _userRepo;
+
+        public AccountController(IUserRepository userRepo)
+        {
+            _userRepo = userRepo;
+        }
+
+        [HttpGet]
+        public IActionResult Login(string? returnUrl = null)
+        {
+            if (User.Identity?.IsAuthenticated == true)
+            {
+                return RedirectBasedOnRole();
+            }
+
+            return View(new LoginViewModel { ReturnUrl = returnUrl });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task&lt;IActionResult&gt; Login(LoginViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var user = await _userRepo.GetByEmailAsync(model.Email);
+            if (user == null || !BCrypt.Net.BCrypt.Verify(model.Password, user.Password))
+            {
+                ModelState.AddModelError(string.Empty, &quot;Invalid email or password.&quot;);
+                return View(model);
+            }
+
+            var claims = new List&lt;Claim&gt;
+            {
+                new Claim(ClaimTypes.NameIdentifier, user.UserID.ToString()),
+                new Claim(ClaimTypes.Name, user.Name),
+                new Claim(ClaimTypes.Email, user.Email),
+                new Claim(ClaimTypes.Role, user.Role)
+            };
+
+            var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+            var authProperties = new AuthenticationProperties
+            {
+                IsPersistent = true,
+                ExpiresUtc = DateTimeOffset.UtcNow.AddDays(7)
+            };
+
+            await HttpContext.SignInAsync(
+                CookieAuthenticationDefaults.AuthenticationScheme,
+                new ClaimsPrincipal(claimsIdentity),
+                authProperties);
+
+            TempData[&quot;SuccessMessage&quot;] = $&quot;Welcome back, {user.Name}!&quot;;
+
+            if (!string.IsNullOrEmpty(model.ReturnUrl) &amp;&amp; Url.IsLocalUrl(model.ReturnUrl))
+            {
+                return Redirect(model.ReturnUrl);
+            }
+
+            return RedirectBasedOnRole(user.Role);
+        }
+</code></pre>
+  <div class="notes-box"><strong>Evaluation Viva Note:</strong> Handles GET/POST login, verifies BCrypt password hash, constructs ClaimsPrincipal, and creates persistent authentication cookie.</div>
+</div><div class="page">
+  <div class="report-header">
+    <div>
+      <div class="report-title">BCA 5th Semester Mini Project Report &bull; Source Code Appendix</div>
+      <div class="module-tag">Module 4: Business Logic & Controllers</div>
+    </div>
+    <div class="page-number-tag">Page 22 of 35</div>
+  </div>
+  <div class="file-name">Controllers/AccountController.cs (Part 2)</div>
+  <div class="file-desc"><strong>Purpose:</strong> Registration Controller - User Onboarding, Role-Based Routing, and Session Sign-Out</div>
+  <pre><code>        [HttpGet]
+        public IActionResult Register(string? role = null)
+        {
+            if (User.Identity?.IsAuthenticated == true)
+            {
+                return RedirectBasedOnRole();
+            }
+
+            var model = new RegisterViewModel
+            {
+                Role = (role?.Equals(&quot;Teacher&quot;, StringComparison.OrdinalIgnoreCase) == true) ? &quot;Teacher&quot; : &quot;Parent&quot;
+            };
+
+            return View(model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task&lt;IActionResult&gt; Register(RegisterViewModel model)
+        {
+            if (await _userRepo.EmailExistsAsync(model.Email))
+            {
+                ModelState.AddModelError(&quot;Email&quot;, &quot;This email address is already registered.&quot;);
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            try
+            {
+                await _userRepo.RegisterUserAsync(model);
+                TempData[&quot;SuccessMessage&quot;] = &quot;Registration successful! Please login with your credentials.&quot;;
+                return RedirectToAction(&quot;Login&quot;, new { email = model.Email });
+            }
+            catch (Exception ex)
+            {
+                ModelState.AddModelError(string.Empty, &quot;An error occurred during registration: &quot; + ex.Message);
+                return View(model);
+            }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task&lt;IActionResult&gt; Logout()
+        {
+            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            TempData[&quot;SuccessMessage&quot;] = &quot;You have been logged out successfully.&quot;;
+            return RedirectToAction(&quot;Index&quot;, &quot;Home&quot;);
+        }
+
+        private IActionResult RedirectBasedOnRole(string? role = null)
+        {
+            var userRole = role ?? User.FindFirstValue(ClaimTypes.Role);
+
+            return userRole switch
+            {
+                &quot;Admin&quot; =&gt; RedirectToAction(&quot;Dashboard&quot;, &quot;Admin&quot;),
+                &quot;Teacher&quot; =&gt; RedirectToAction(&quot;Dashboard&quot;, &quot;Teacher&quot;),
+                &quot;Parent&quot; =&gt; RedirectToAction(&quot;Dashboard&quot;, &quot;Parent&quot;),
+                _ =&gt; RedirectToAction(&quot;Index&quot;, &quot;Home&quot;)
+            };
+        }
+    }
+}</code></pre>
+  <div class="notes-box"><strong>Evaluation Viva Note:</strong> Validates registration requests, checks email uniqueness, and routes users to appropriate dashboards based on role.</div>
+</div><div class="page">
+  <div class="report-header">
+    <div>
+      <div class="report-title">BCA 5th Semester Mini Project Report &bull; Source Code Appendix</div>
+      <div class="module-tag">Module 4: Business Logic & Controllers</div>
+    </div>
+    <div class="page-number-tag">Page 23 of 35</div>
+  </div>
+  <div class="file-name">Controllers/ParentController.cs (Part 1)</div>
+  <div class="file-desc"><strong>Purpose:</strong> Parent Portal Controller - Role Authorization and Query Dashboard Aggregation</div>
+  <pre><code>using System.Security.Claims;
+using HomeTuitionConnect.Models;
+using HomeTuitionConnect.Models.ViewModels;
+using HomeTuitionConnect.Repositories;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace HomeTuitionConnect.Controllers
+{
+    [Authorize(Roles = &quot;Parent&quot;)]
+    public class ParentController : Controller
+    {
+        private readonly IUserRepository _userRepo;
+        private readonly ITuitionQueryRepository _queryRepo;
+        private readonly IApplicationRepository _appRepo;
+
+        public ParentController(
+            IUserRepository userRepo,
+            ITuitionQueryRepository queryRepo,
+            IApplicationRepository appRepo)
+        {
+            _userRepo = userRepo;
+            _queryRepo = queryRepo;
+            _appRepo = appRepo;
+        }
+
+        private async Task&lt;(User user, Parent parent)?&gt; GetCurrentParentAsync()
+        {
+            var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!int.TryParse(userIdStr, out int userId)) return null;
+
+            var user = await _userRepo.GetByIdAsync(userId);
+            if (user == null) return null;
+
+            var parent = await _userRepo.GetParentByUserIdAsync(userId);
+            if (parent == null) return null;
+
+            return (user, parent);
+        }
+
+        public async Task&lt;IActionResult&gt; Dashboard()
+        {
+            var current = await GetCurrentParentAsync();
+            if (current == null) return RedirectToAction(&quot;Login&quot;, &quot;Account&quot;);
+
+            var (user, parent) = current.Value;
+            var queries = await _queryRepo.GetQueriesByParentIdAsync(parent.ParentID);
+            var (total, open, assigned, closed) = await _queryRepo.GetCountsForParentAsync(parent.ParentID);
+
+            var queryItems = new List&lt;ParentQueryItemViewModel&gt;();
+            int totalApplications = 0;
+
+            foreach (var q in queries)
+            {
+                var apps = await _appRepo.GetApplicationsForQueryAsync(q.QueryID);
+                totalApplications += apps.Count;
+                queryItems.Add(new ParentQueryItemViewModel
+                {
+                    Query = q,
+                    Applications = apps
+                });
+            }
+
+            var model = new ParentDashboardViewModel
+            {
+                ParentUser = user,
+                ParentProfile = parent,
+                TotalQueriesCount = total,
+                OpenQueriesCount = open,
+                AssignedQueriesCount = assigned,
+                ClosedQueriesCount = closed,
+                TotalApplicationsReceived = totalApplications,
+                Queries = queryItems
+            };
+
+            return View(model);
+        }
+
+        [HttpGet]</code></pre>
+  <div class="notes-box"><strong>Evaluation Viva Note:</strong> Guards actions with [Authorize(Roles = 'Parent')], retrieves logged-in parent context, and compiles posted queries and bids.</div>
+</div><div class="page">
+  <div class="report-header">
+    <div>
+      <div class="report-title">BCA 5th Semester Mini Project Report &bull; Source Code Appendix</div>
+      <div class="module-tag">Module 4: Business Logic & Controllers</div>
+    </div>
+    <div class="page-number-tag">Page 24 of 35</div>
+  </div>
+  <div class="file-name">Controllers/ParentController.cs (Part 2)</div>
+  <div class="file-desc"><strong>Purpose:</strong> Parent Actions - Query Creation, Tutor Hiring Acceptance, and Query Closing</div>
+  <pre><code>        public IActionResult PostQuery()
+        {
+            return View(new PostQueryViewModel());
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task&lt;IActionResult&gt; PostQuery(PostQueryViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var current = await GetCurrentParentAsync();
+            if (current == null) return RedirectToAction(&quot;Login&quot;, &quot;Account&quot;);
+
+            try
+            {
+                await _queryRepo.CreateQueryAsync(current.Value.parent.ParentID, model);
+                TempData[&quot;SuccessMessage&quot;] = &quot;Tuition query posted successfully! Qualified tutors in your area can now view and apply.&quot;;
+                return RedirectToAction(nameof(Dashboard));
+            }
+            catch (Exception ex)
+            {
+                ModelState.AddModelError(string.Empty, &quot;Failed to post query: &quot; + ex.Message);
+                return View(model);
+            }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task&lt;IActionResult&gt; CloseQuery(int queryId)
+        {
+            var current = await GetCurrentParentAsync();
+            if (current == null) return RedirectToAction(&quot;Login&quot;, &quot;Account&quot;);
+
+            var success = await _queryRepo.CloseQueryAsync(queryId, current.Value.parent.ParentID);
+            if (success)
+            {
+                TempData[&quot;SuccessMessage&quot;] = &quot;Tuition query marked as Closed.&quot;;
+            }
+            else
+            {
+                TempData[&quot;ErrorMessage&quot;] = &quot;Could not close the query or unauthorized action.&quot;;
+            }
+
+            return RedirectToAction(nameof(Dashboard));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task&lt;IActionResult&gt; AcceptApplication(int applicationId)
+        {
+            var current = await GetCurrentParentAsync();
+            if (current == null) return RedirectToAction(&quot;Login&quot;, &quot;Account&quot;);
+
+            var success = await _appRepo.AcceptApplicationAsync(applicationId, current.Value.parent.ParentID);
+            if (success)
+            {
+                TempData[&quot;SuccessMessage&quot;] = &quot;Tutor application Accepted! The query status has been updated to Assigned, and your contact details are now unlocked for this tutor.&quot;;
+            }
+            else
+            {
+                TempData[&quot;ErrorMessage&quot;] = &quot;Failed to accept application or unauthorized action.&quot;;
+            }
+
+            return RedirectToAction(nameof(Dashboard));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task&lt;IActionResult&gt; RejectApplication(int applicationId)
+        {
+            var current = await GetCurrentParentAsync();
+            if (current == null) return RedirectToAction(&quot;Login&quot;, &quot;Account&quot;);
+
+            var success = await _appRepo.RejectApplicationAsync(applicationId, current.Value.parent.ParentID);
+            if (success)
+            {
+                TempData[&quot;SuccessMessage&quot;] = &quot;Tutor application has been Rejected.&quot;;
+            }
+            else
+            {
+                TempData[&quot;ErrorMessage&quot;] = &quot;Failed to reject application or unauthorized action.&quot;;
+            }
+
+            return RedirectToAction(nameof(Dashboard));
+        }
+    }
+}</code></pre>
+  <div class="notes-box"><strong>Evaluation Viva Note:</strong> Handles tuition posting submission, confirms tutor acceptance via transactional repository, and toggles query closing.</div>
+</div><div class="page">
+  <div class="report-header">
+    <div>
+      <div class="report-title">BCA 5th Semester Mini Project Report &bull; Source Code Appendix</div>
+      <div class="module-tag">Module 4: Business Logic & Controllers</div>
+    </div>
+    <div class="page-number-tag">Page 25 of 35</div>
+  </div>
+  <div class="file-name">Controllers/TeacherController.cs (Part 1)</div>
+  <div class="file-desc"><strong>Purpose:</strong> Teacher Portal Controller - Feed Filtering, Query Browsing, and Application History Tracker</div>
+  <pre><code>using System.Security.Claims;
+using HomeTuitionConnect.Models;
+using HomeTuitionConnect.Models.ViewModels;
+using HomeTuitionConnect.Repositories;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace HomeTuitionConnect.Controllers
+{
+    [Authorize(Roles = &quot;Teacher&quot;)]
+    public class TeacherController : Controller
+    {
+        private readonly IUserRepository _userRepo;
+        private readonly ITuitionQueryRepository _queryRepo;
+        private readonly IApplicationRepository _appRepo;
+
+        public TeacherController(
+            IUserRepository userRepo,
+            ITuitionQueryRepository queryRepo,
+            IApplicationRepository appRepo)
+        {
+            _userRepo = userRepo;
+            _queryRepo = queryRepo;
+            _appRepo = appRepo;
+        }
+
+        private async Task&lt;(User user, Teacher teacher)?&gt; GetCurrentTeacherAsync()
+        {
+            var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!int.TryParse(userIdStr, out int userId)) return null;
+
+            var user = await _userRepo.GetByIdAsync(userId);
+            if (user == null) return null;
+
+            var teacher = await _userRepo.GetTeacherByUserIdAsync(userId);
+            if (teacher == null) return null;
+
+            return (user, teacher);
+        }
+
+        public async Task&lt;IActionResult&gt; Dashboard(string? searchClass, string? searchSubject, string? searchLocation)
+        {
+            var current = await GetCurrentTeacherAsync();
+            if (current == null) return RedirectToAction(&quot;Login&quot;, &quot;Account&quot;);
+
+            var (user, teacher) = current.Value;
+
+            var openQueries = await _queryRepo.GetOpenQueriesForTeacherAsync(
+                searchClass, searchSubject, searchLocation, teacher.TeacherID);
+
+            var myApplications = await _appRepo.GetApplicationsByTeacherIdAsync(teacher.TeacherID);
+
+            var model = new TeacherDashboardViewModel
+            {
+                TeacherUser = user,
+                TeacherProfile = teacher,
+                SearchClass = searchClass,
+                SearchSubject = searchSubject,
+                SearchLocation = searchLocation,
+                TotalAvailableQueries = openQueries.Count,
+                TotalMyApplications = myApplications.Count,
+                AcceptedApplicationsCount = myApplications.Count(a =&gt; a.Status == &quot;Accepted&quot;),
+                PendingApplicationsCount = myApplications.Count(a =&gt; a.Status == &quot;Pending&quot;),
+                AvailableQueries = openQueries,
+                MyApplications = myApplications
+            };
+
+            return View(model);
+        }
+
+        [HttpGet]</code></pre>
+  <div class="notes-box"><strong>Evaluation Viva Note:</strong> Filters open requirements matching tutor specializations, displays pending/accepted status, and exposes parent contact upon acceptance.</div>
+</div><div class="page">
+  <div class="report-header">
+    <div>
+      <div class="report-title">BCA 5th Semester Mini Project Report &bull; Source Code Appendix</div>
+      <div class="module-tag">Module 4: Business Logic & Controllers</div>
+    </div>
+    <div class="page-number-tag">Page 26 of 35</div>
+  </div>
+  <div class="file-name">Controllers/TeacherController.cs (Part 2)</div>
+  <div class="file-desc"><strong>Purpose:</strong> Teacher Application Engine - Pitch Proposal Submission and Profile Management</div>
+  <pre><code>        public async Task&lt;IActionResult&gt; Apply(int id)
+        {
+            var current = await GetCurrentTeacherAsync();
+            if (current == null) return RedirectToAction(&quot;Login&quot;, &quot;Account&quot;);
+
+            var query = await _queryRepo.GetQueryByIdAsync(id);
+            if (query == null)
+            {
+                TempData[&quot;ErrorMessage&quot;] = &quot;Tuition query not found.&quot;;
+                return RedirectToAction(nameof(Dashboard));
+            }
+
+            if (query.Status != &quot;Open&quot;)
+            {
+                TempData[&quot;ErrorMessage&quot;] = &quot;This tuition query is no longer open for applications.&quot;;
+                return RedirectToAction(nameof(Dashboard));
+            }
+
+            if (await _appRepo.HasTeacherAppliedAsync(id, current.Value.teacher.TeacherID))
+            {
+                TempData[&quot;ErrorMessage&quot;] = &quot;You have already applied for this tuition query.&quot;;
+                return RedirectToAction(nameof(Dashboard));
+            }
+
+            var model = new ApplyQueryViewModel
+            {
+                QueryID = query.QueryID,
+                Query = query,
+                Message = $&quot;Hello, I am interested in teaching this requirement. With my background in {current.Value.teacher.Qualification} and expertise in {current.Value.teacher.Subjects}, I can provide comprehensive guidance and individual attention to the student.&quot;
+            };
+
+            return View(model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task&lt;IActionResult&gt; Apply(ApplyQueryViewModel model)
+        {
+            var current = await GetCurrentTeacherAsync();
+            if (current == null) return RedirectToAction(&quot;Login&quot;, &quot;Account&quot;);
+
+            var query = await _queryRepo.GetQueryByIdAsync(model.QueryID);
+            if (query == null || query.Status != &quot;Open&quot;)
+            {
+                TempData[&quot;ErrorMessage&quot;] = &quot;This tuition query is no longer open for applications.&quot;;
+                return RedirectToAction(nameof(Dashboard));
+            }
+
+            if (await _appRepo.HasTeacherAppliedAsync(model.QueryID, current.Value.teacher.TeacherID))
+            {
+                TempData[&quot;ErrorMessage&quot;] = &quot;You have already applied for this tuition query.&quot;;
+                return RedirectToAction(nameof(Dashboard));
+            }
+
+            if (!ModelState.IsValid)
+            {
+                model.Query = query;
+                return View(model);
+            }
+
+            try
+            {
+                await _appRepo.CreateApplicationAsync(model.QueryID, current.Value.teacher.TeacherID, model.Message);
+                TempData[&quot;SuccessMessage&quot;] = &quot;Your application has been submitted successfully to the parent!&quot;;
+                return RedirectToAction(nameof(Dashboard));
+            }
+            catch (Exception ex)
+            {
+                ModelState.AddModelError(string.Empty, &quot;Application submission failed: &quot; + ex.Message);
+                model.Query = query;
+                return View(model);
+            }
+        }
+
+        [HttpGet]
+        public async Task&lt;IActionResult&gt; Profile()
+        {
+            var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!int.TryParse(userIdStr, out int userId)) return RedirectToAction(&quot;Login&quot;, &quot;Account&quot;);
+
+            var model = await _userRepo.GetTeacherProfileAsync(userId);
+            if (model == null) return RedirectToAction(&quot;Login&quot;, &quot;Account&quot;);
+
+            return View(model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task&lt;IActionResult&gt; Profile(TeacherProfileViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+</code></pre>
+  <div class="notes-box"><strong>Evaluation Viva Note:</strong> Validates eligibility to apply, prevents duplicate bids, and allows tutors to update qualifications, subjects, and fees.</div>
+</div><div class="page">
+  <div class="report-header">
+    <div>
+      <div class="report-title">BCA 5th Semester Mini Project Report &bull; Source Code Appendix</div>
+      <div class="module-tag">Module 4: Business Logic & Controllers</div>
+    </div>
+    <div class="page-number-tag">Page 27 of 35</div>
+  </div>
+  <div class="file-name">Controllers/AdminController.cs</div>
+  <div class="file-desc"><strong>Purpose:</strong> System Administration Controller - Platform Oversight, Statistics, and Content Moderation</div>
+  <pre><code>using System.Security.Claims;
+using HomeTuitionConnect.Repositories;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace HomeTuitionConnect.Controllers
+{
+    [Authorize(Roles = &quot;Admin&quot;)]
+    public class AdminController : Controller
+    {
+        private readonly IAdminRepository _adminRepo;
+        private readonly IUserRepository _userRepo;
+        private readonly ITuitionQueryRepository _queryRepo;
+
+        public AdminController(
+            IAdminRepository adminRepo,
+            IUserRepository userRepo,
+            ITuitionQueryRepository queryRepo)
+        {
+            _adminRepo = adminRepo;
+            _userRepo = userRepo;
+            _queryRepo = queryRepo;
+        }
+
+        public async Task&lt;IActionResult&gt; Dashboard()
+        {
+            var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            int.TryParse(userIdStr, out int currentAdminId);
+
+            var model = await _adminRepo.GetAdminDashboardDataAsync(currentAdminId);
+            return View(model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task&lt;IActionResult&gt; DeleteUser(int userId)
+        {
+            var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (int.TryParse(userIdStr, out int currentAdminId) &amp;&amp; currentAdminId == userId)
+            {
+                TempData[&quot;ErrorMessage&quot;] = &quot;Security Protection: You cannot delete your own active administrator account.&quot;;
+                return RedirectToAction(nameof(Dashboard));
+            }
+
+            var success = await _userRepo.DeleteUserAsync(userId);
+            if (success)
+            {
+                TempData[&quot;SuccessMessage&quot;] = $&quot;User (ID: #{userId}) and all associated records have been removed successfully.&quot;;
+            }
+            else
+            {
+                TempData[&quot;ErrorMessage&quot;] = $&quot;User with ID #{userId} could not be found.&quot;;
+            }
+
+            return RedirectToAction(nameof(Dashboard));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task&lt;IActionResult&gt; DeleteQuery(int queryId)
+        {
+            var success = await _queryRepo.DeleteQueryAsync(queryId);
+            if (success)
+            {
+                TempData[&quot;SuccessMessage&quot;] = $&quot;Tuition query #{queryId} and related applications have been deleted.&quot;;
+            }
+            else
+            {
+                TempData[&quot;ErrorMessage&quot;] = $&quot;Tuition query #{queryId} could not be found.&quot;;
+            }
+
+            return RedirectToAction(nameof(Dashboard));
+        }
+    }
+}</code></pre>
+  <div class="notes-box"><strong>Evaluation Viva Note:</strong> Guarded with [Authorize(Roles = 'Admin')]. Aggregates platform statistics and enables moderation with safety locks on admin accounts.</div>
+</div><div class="page">
+  <div class="report-header">
+    <div>
+      <div class="report-title">BCA 5th Semester Mini Project Report &bull; Source Code Appendix</div>
+      <div class="module-tag">Module 4: Business Logic & Controllers</div>
+    </div>
+    <div class="page-number-tag">Page 28 of 35</div>
+  </div>
+  <div class="file-name">Controllers/HomeController.cs</div>
+  <div class="file-desc"><strong>Purpose:</strong> Public Portal Controller - Real-time Statistics, Featured Query Feed, and Security Handlers</div>
+  <pre><code>using System.Diagnostics;
+using HomeTuitionConnect.Data;
+using HomeTuitionConnect.Models;
+using HomeTuitionConnect.Models.ViewModels;
+using HomeTuitionConnect.Repositories;
+using Microsoft.AspNetCore.Mvc;
+
+namespace HomeTuitionConnect.Controllers
+{
+    public class HomeController : Controller
+    {
+        private readonly IDatabaseHelper _db;
+        private readonly ITuitionQueryRepository _queryRepo;
+
+        public HomeController(IDatabaseHelper db, ITuitionQueryRepository queryRepo)
+        {
+            _db = db;
+            _queryRepo = queryRepo;
+        }
+
+        public async Task&lt;IActionResult&gt; Index()
+        {
+            // If already authenticated, redirect to role dashboard
+            if (User.Identity?.IsAuthenticated == true)
+            {
+                if (User.IsInRole(&quot;Parent&quot;)) return RedirectToAction(&quot;Dashboard&quot;, &quot;Parent&quot;);
+                if (User.IsInRole(&quot;Teacher&quot;)) return RedirectToAction(&quot;Dashboard&quot;, &quot;Teacher&quot;);
+                if (User.IsInRole(&quot;Admin&quot;)) return RedirectToAction(&quot;Dashboard&quot;, &quot;Admin&quot;);
+            }
+
+            var model = new LandingPageViewModel();
+
+            const string statsSql = @&quot;
+                SELECT 
+                    (SELECT COUNT(*) FROM Users WHERE Role = &#39;Teacher&#39;) AS TotalTutors,
+                    (SELECT COUNT(*) FROM Users WHERE Role = &#39;Parent&#39;) AS TotalParents,
+                    (SELECT COUNT(*) FROM TuitionQueries WHERE Status = &#39;Open&#39;) AS OpenQueries,
+                    (SELECT COUNT(*) FROM Applications) AS TotalApplications;&quot;;
+
+            using var conn = _db.CreateConnection();
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = statsSql;
+            using var reader = await cmd.ExecuteReaderAsync();
+            if (await reader.ReadAsync())
+            {
+                model.TotalTutors = reader.GetInt32(reader.GetOrdinal(&quot;TotalTutors&quot;));
+                model.TotalParents = reader.GetInt32(reader.GetOrdinal(&quot;TotalParents&quot;));
+                model.OpenQueries = reader.GetInt32(reader.GetOrdinal(&quot;OpenQueries&quot;));
+                model.TotalApplications = reader.GetInt32(reader.GetOrdinal(&quot;TotalApplications&quot;));
+            }
+
+            model.FeaturedQueries = await _queryRepo.GetFeaturedQueriesAsync(6);
+
+            return View(model);
+        }
+
+        public IActionResult AccessDenied()
+        {
+            return View();
+        }
+
+        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+        public IActionResult Error()
+        {
+            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+        }
+    }
+}</code></pre>
+  <div class="notes-box"><strong>Evaluation Viva Note:</strong> Serves the responsive landing page with live platform statistics, smart redirects for authenticated users, and handles access denied.</div>
+</div><div class="page">
+  <div class="report-header">
+    <div>
+      <div class="report-title">BCA 5th Semester Mini Project Report &bull; Source Code Appendix</div>
+      <div class="module-tag">Module 5: Presentation Layer (Razor Views & Frontend UI)</div>
+    </div>
+    <div class="page-number-tag">Page 29 of 35</div>
+  </div>
+  <div class="file-name">Views/Shared/_Layout.cshtml (Part 1)</div>
+  <div class="file-desc"><strong>Purpose:</strong> Master Layout Template - Responsive Navigation Bar and Role-Aware Conditional Menus</div>
+  <pre><code>@using System.Security.Claims
+&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;utf-8&quot; /&gt;
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot; /&gt;
+    &lt;title&gt;@ViewData[&quot;Title&quot;] - Home Tuition Connect&lt;/title&gt;
+    &lt;!-- Google Fonts --&gt;
+    &lt;link rel=&quot;preconnect&quot; href=&quot;https://fonts.googleapis.com&quot;&gt;
+    &lt;link rel=&quot;preconnect&quot; href=&quot;https://fonts.gstatic.com&quot; crossorigin&gt;
+    &lt;link href=&quot;https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap&quot; rel=&quot;stylesheet&quot;&gt;
+    &lt;!-- Bootstrap 5 CSS --&gt;
+    &lt;link href=&quot;https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css&quot; rel=&quot;stylesheet&quot; integrity=&quot;sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH&quot; crossorigin=&quot;anonymous&quot;&gt;
+    &lt;!-- Bootstrap Icons --&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css&quot;&gt;
+    &lt;!-- Site Styles --&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;~/css/site.css&quot; asp-append-version=&quot;true&quot; /&gt;
+&lt;/head&gt;
+&lt;body class=&quot;d-flex flex-column min-vh-100 bg-light&quot;&gt;
+    &lt;!-- Navigation Bar --&gt;
+    &lt;header&gt;
+        &lt;nav class=&quot;navbar navbar-expand-lg navbar-dark bg-dark-navy shadow-sm sticky-top&quot;&gt;
+            &lt;div class=&quot;container&quot;&gt;
+                &lt;a class=&quot;navbar-brand d-flex align-items-center gap-2 fw-bold&quot; asp-area=&quot;&quot; asp-controller=&quot;Home&quot; asp-action=&quot;Index&quot;&gt;
+                    &lt;div class=&quot;brand-icon bg-primary text-white rounded-3 d-flex align-items-center justify-content-center&quot;&gt;
+                        &lt;i class=&quot;bi bi-mortarboard-fill fs-5&quot;&gt;&lt;/i&gt;
+                    &lt;/div&gt;
+                    &lt;span&gt;HomeTuition&lt;span class=&quot;text-primary-accent&quot;&gt;Connect&lt;/span&gt;&lt;/span&gt;
+                &lt;/a&gt;
+                &lt;button class=&quot;navbar-toggler border-0&quot; type=&quot;button&quot; data-bs-toggle=&quot;collapse&quot; data-bs-target=&quot;#navbarMain&quot; aria-controls=&quot;navbarMain&quot; aria-expanded=&quot;false&quot; aria-label=&quot;Toggle navigation&quot;&gt;
+                    &lt;span class=&quot;navbar-toggler-icon&quot;&gt;&lt;/span&gt;
+                &lt;/button&gt;
+
+                &lt;div class=&quot;collapse navbar-collapse&quot; id=&quot;navbarMain&quot;&gt;
+                    &lt;ul class=&quot;navbar-nav me-auto mb-2 mb-lg-0&quot;&gt;
+                        &lt;li class=&quot;nav-nav-item&quot;&gt;
+                            &lt;a class=&quot;nav-link text-white-50 hover-white px-3&quot; asp-controller=&quot;Home&quot; asp-action=&quot;Index&quot;&gt;
+                                &lt;i class=&quot;bi bi-house-door me-1&quot;&gt;&lt;/i&gt; Home
+                            &lt;/a&gt;
+                        &lt;/li&gt;
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            @if (User.IsInRole(&quot;Parent&quot;))
+                            {
+                                &lt;li class=&quot;nav-item&quot;&gt;
+                                    &lt;a class=&quot;nav-link text-white-50 hover-white px-3&quot; asp-controller=&quot;Parent&quot; asp-action=&quot;Dashboard&quot;&gt;
+                                        &lt;i class=&quot;bi bi-grid-1x2-fill me-1 text-primary-accent&quot;&gt;&lt;/i&gt; Parent Dashboard
+                                    &lt;/a&gt;
+                                &lt;/li&gt;
+                                &lt;li class=&quot;nav-item&quot;&gt;
+                                    &lt;a class=&quot;nav-link text-white-50 hover-white px-3&quot; asp-controller=&quot;Parent&quot; asp-action=&quot;PostQuery&quot;&gt;
+                                        &lt;i class=&quot;bi bi-plus-circle-fill me-1 text-success&quot;&gt;&lt;/i&gt; Post Tuition Query
+                                    &lt;/a&gt;
+                                &lt;/li&gt;
+                            }
+                            else if (User.IsInRole(&quot;Teacher&quot;))
+                            {
+                                &lt;li class=&quot;nav-item&quot;&gt;
+                                    &lt;a class=&quot;nav-link text-white-50 hover-white px-3&quot; asp-controller=&quot;Teacher&quot; asp-action=&quot;Dashboard&quot;&gt;
+                                        &lt;i class=&quot;bi bi-search me-1 text-info&quot;&gt;&lt;/i&gt; Browse Queries &amp; Dashboard
+                                    &lt;/a&gt;
+                                &lt;/li&gt;
+                                &lt;li class=&quot;nav-item&quot;&gt;
+                                    &lt;a class=&quot;nav-link text-white-50 hover-white px-3&quot; asp-controller=&quot;Teacher&quot; asp-action=&quot;Profile&quot;&gt;
+                                        &lt;i class=&quot;bi bi-person-badge-fill me-1 text-warning&quot;&gt;&lt;/i&gt; Tutor Profile
+                                    &lt;/a&gt;
+                                &lt;/li&gt;
+                            }
+                            else if (User.IsInRole(&quot;Admin&quot;))
+                            {
+                                &lt;li class=&quot;nav-item&quot;&gt;
+                                    &lt;a class=&quot;nav-link text-white-50 hover-white px-3&quot; asp-controller=&quot;Admin&quot; asp-action=&quot;Dashboard&quot;&gt;
+                                        &lt;i class=&quot;bi bi-shield-check me-1 text-danger&quot;&gt;&lt;/i&gt; Admin Dashboard
+                                    &lt;/a&gt;
+                                &lt;/li&gt;
+                            }
+                        }
+                    &lt;/ul&gt;
+
+                    &lt;div class=&quot;d-flex align-items-center gap-3&quot;&gt;
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            var role = User.FindFirstValue(ClaimTypes.Role);
+                            var roleBadgeClass = role switch
+                            {</code></pre>
+  <div class="notes-box"><strong>Evaluation Viva Note:</strong> Provides consistent styling with Bootstrap 5, Bootstrap Icons, and dynamically alters navigation based on User.IsInRole.</div>
+</div><div class="page">
+  <div class="report-header">
+    <div>
+      <div class="report-title">BCA 5th Semester Mini Project Report &bull; Source Code Appendix</div>
+      <div class="module-tag">Module 5: Presentation Layer (Razor Views & Frontend UI)</div>
+    </div>
+    <div class="page-number-tag">Page 30 of 35</div>
+  </div>
+  <div class="file-name">Views/Shared/_Layout.cshtml (Part 2)</div>
+  <div class="file-desc"><strong>Purpose:</strong> Master Layout Template - Toast Alerts, User Authentication Pill, and Unified Footer</div>
+  <pre><code>                                &quot;Admin&quot; =&gt; &quot;bg-danger text-white&quot;,
+                                &quot;Teacher&quot; =&gt; &quot;bg-warning text-dark&quot;,
+                                &quot;Parent&quot; =&gt; &quot;bg-primary text-white&quot;,
+                                _ =&gt; &quot;bg-secondary text-white&quot;
+                            };
+
+                            &lt;div class=&quot;d-flex align-items-center gap-2 user-pill px-3 py-1 bg-white bg-opacity-10 rounded-pill border border-white border-opacity-10 text-white&quot;&gt;
+                                &lt;i class=&quot;bi bi-person-circle fs-5 text-white-50&quot;&gt;&lt;/i&gt;
+                                &lt;span class=&quot;fw-semibold small&quot;&gt;@User.Identity.Name&lt;/span&gt;
+                                &lt;span class=&quot;badge @roleBadgeClass px-2 py-1 rounded-pill small&quot;&gt;@role&lt;/span&gt;
+                            &lt;/div&gt;
+
+                            &lt;form asp-controller=&quot;Account&quot; asp-action=&quot;Logout&quot; method=&quot;post&quot; class=&quot;d-inline m-0&quot;&gt;
+                                @Html.AntiForgeryToken()
+                                &lt;button type=&quot;submit&quot; class=&quot;btn btn-outline-light btn-sm rounded-pill px-3&quot;&gt;
+                                    &lt;i class=&quot;bi bi-box-arrow-right me-1&quot;&gt;&lt;/i&gt; Logout
+                                &lt;/button&gt;
+                            &lt;/form&gt;
+                        }
+                        else
+                        {
+                            &lt;a asp-controller=&quot;Account&quot; asp-action=&quot;Login&quot; class=&quot;btn btn-outline-light btn-sm rounded-pill px-3&quot;&gt;
+                                &lt;i class=&quot;bi bi-box-arrow-in-right me-1&quot;&gt;&lt;/i&gt; Sign In
+                            &lt;/a&gt;
+                            &lt;a asp-controller=&quot;Account&quot; asp-action=&quot;Register&quot; class=&quot;btn btn-primary btn-sm rounded-pill px-3 shadow-sm&quot;&gt;
+                                &lt;i class=&quot;bi bi-person-plus-fill me-1&quot;&gt;&lt;/i&gt; Get Started
+                            &lt;/a&gt;
+                        }
+                    &lt;/div&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+        &lt;/nav&gt;
+    &lt;/header&gt;
+
+    &lt;!-- Global Dismissible Alerts --&gt;
+    &lt;main role=&quot;main&quot; class=&quot;flex-grow-1&quot;&gt;
+        &lt;div class=&quot;container mt-3&quot;&gt;
+            @if (TempData[&quot;SuccessMessage&quot;] != null)
+            {
+                &lt;div class=&quot;alert alert-success alert-dismissible fade show shadow-sm border-0 d-flex align-items-center&quot; role=&quot;alert&quot;&gt;
+                    &lt;i class=&quot;bi bi-check-circle-fill fs-5 me-2 text-success&quot;&gt;&lt;/i&gt;
+                    &lt;div&gt;@TempData[&quot;SuccessMessage&quot;]&lt;/div&gt;
+                    &lt;button type=&quot;button&quot; class=&quot;btn-close&quot; data-bs-dismiss=&quot;alert&quot; aria-label=&quot;Close&quot;&gt;&lt;/button&gt;
+                &lt;/div&gt;
+            }
+            @if (TempData[&quot;ErrorMessage&quot;] != null)
+            {
+                &lt;div class=&quot;alert alert-danger alert-dismissible fade show shadow-sm border-0 d-flex align-items-center&quot; role=&quot;alert&quot;&gt;
+                    &lt;i class=&quot;bi bi-exclamation-triangle-fill fs-5 me-2 text-danger&quot;&gt;&lt;/i&gt;
+                    &lt;div&gt;@TempData[&quot;ErrorMessage&quot;]&lt;/div&gt;
+                    &lt;button type=&quot;button&quot; class=&quot;btn-close&quot; data-bs-dismiss=&quot;alert&quot; aria-label=&quot;Close&quot;&gt;&lt;/button&gt;
+                &lt;/div&gt;
+            }
+        &lt;/div&gt;
+
+        @RenderBody()
+    &lt;/main&gt;
+
+    &lt;!-- Modern Footer --&gt;
+    &lt;footer class=&quot;bg-dark text-white-50 py-4 mt-auto border-top border-secondary border-opacity-25&quot;&gt;
+        &lt;div class=&quot;container&quot;&gt;
+            &lt;div class=&quot;row align-items-center gy-3&quot;&gt;
+                &lt;div class=&quot;col-md-6 text-center text-md-start&quot;&gt;
+                    &lt;div class=&quot;d-flex align-items-center justify-content-center justify-content-md-start gap-2 mb-1&quot;&gt;
+                        &lt;i class=&quot;bi bi-mortarboard-fill text-primary-accent&quot;&gt;&lt;/i&gt;
+                        &lt;span class=&quot;text-white fw-bold&quot;&gt;Home Tuition Connect&lt;/span&gt;
+                    &lt;/div&gt;
+                    &lt;p class=&quot;small mb-0 text-white-50&quot;&gt;Empowering student success by connecting verified local home tutors with caring parents.&lt;/p&gt;
+                &lt;/div&gt;
+                &lt;div class=&quot;col-md-6 text-center text-md-end small&quot;&gt;
+                    &lt;div class=&quot;d-flex justify-content-center justify-content-md-end gap-3 mb-1&quot;&gt;
+                        &lt;span class=&quot;text-light&quot;&gt;&lt;i class=&quot;bi bi-shield-check text-success me-1&quot;&gt;&lt;/i&gt;Evaluation Demo&lt;/span&gt;
+                        &lt;span class=&quot;text-muted&quot;&gt;|&lt;/span&gt;
+                        &lt;a asp-controller=&quot;Account&quot; asp-action=&quot;Login&quot; class=&quot;text-white-50 text-decoration-none hover-white&quot;&gt;Admin Demo Login&lt;/a&gt;
+                    &lt;/div&gt;
+                    &lt;span class=&quot;text-secondary&quot;&gt;&amp;copy; @DateTime.Now.Year Home Tuition Connect Platform. Built with ASP.NET Core MVC &amp; SQLite.&lt;/span&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+    &lt;/footer&gt;
+
+    &lt;!-- jQuery &amp; Bootstrap 5 Bundle JS CDN --&gt;
+    &lt;script src=&quot;https://code.jquery.com/jquery-3.7.1.min.js&quot; integrity=&quot;sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=&quot; crossorigin=&quot;anonymous&quot;&gt;&lt;/script&gt;
+    &lt;script src=&quot;https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js&quot; integrity=&quot;sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz&quot; crossorigin=&quot;anonymous&quot;&gt;&lt;/script&gt;
+    &lt;script src=&quot;~/js/site.js&quot; asp-append-version=&quot;true&quot;&gt;&lt;/script&gt;
+    @await RenderSectionAsync(&quot;Scripts&quot;, required: false)
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+  <div class="notes-box"><strong>Evaluation Viva Note:</strong> Renders TempData notification toasts (SuccessMessage / ErrorMessage) and standardizes responsive layout scripts.</div>
+</div><div class="page">
+  <div class="report-header">
+    <div>
+      <div class="report-title">BCA 5th Semester Mini Project Report &bull; Source Code Appendix</div>
+      <div class="module-tag">Module 5: Presentation Layer (Razor Views & Frontend UI)</div>
+    </div>
+    <div class="page-number-tag">Page 31 of 35</div>
+  </div>
+  <div class="file-name">Views/Account/Login.cshtml</div>
+  <div class="file-desc"><strong>Purpose:</strong> Authentication Interface - Modern Card-based Login UI with Demo Quick-Fill Credentials</div>
+  <pre><code>@model HomeTuitionConnect.Models.ViewModels.LoginViewModel
+@{
+    ViewData[&quot;Title&quot;] = &quot;Sign In&quot;;
+}
+
+&lt;div class=&quot;container py-5&quot;&gt;
+    &lt;div class=&quot;auth-card&quot;&gt;
+        &lt;div class=&quot;card border-0 shadow rounded-4 overflow-hidden bg-white&quot;&gt;
+            &lt;div class=&quot;card-header bg-dark-navy text-white text-center py-4 border-0&quot;&gt;
+                &lt;div class=&quot;brand-icon bg-primary text-white rounded-3 d-inline-flex align-items-center justify-content-center mb-2&quot;&gt;
+                    &lt;i class=&quot;bi bi-mortarboard-fill fs-5&quot;&gt;&lt;/i&gt;
+                &lt;/div&gt;
+                &lt;h4 class=&quot;fw-bold mb-1&quot;&gt;Welcome Back&lt;/h4&gt;
+                &lt;p class=&quot;text-white-50 small mb-0&quot;&gt;Sign in to your Home Tuition Connect account&lt;/p&gt;
+            &lt;/div&gt;
+
+            &lt;div class=&quot;card-body p-4 p-md-5&quot;&gt;
+                &lt;form asp-action=&quot;Login&quot; method=&quot;post&quot; novalidate&gt;
+                    @Html.AntiForgeryToken()
+                    &lt;input type=&quot;hidden&quot; asp-for=&quot;ReturnUrl&quot; /&gt;
+
+                    &lt;div asp-validation-summary=&quot;ModelOnly&quot; class=&quot;alert alert-danger small py-2&quot; role=&quot;alert&quot;&gt;&lt;/div&gt;
+
+                    &lt;div class=&quot;mb-3&quot;&gt;
+                        &lt;label asp-for=&quot;Email&quot; class=&quot;form-label fw-semibold small text-muted&quot;&gt;Email Address&lt;/label&gt;
+                        &lt;div class=&quot;input-group&quot;&gt;
+                            &lt;span class=&quot;input-group-text bg-light border-end-0 text-muted&quot;&gt;&lt;i class=&quot;bi bi-envelope&quot;&gt;&lt;/i&gt;&lt;/span&gt;
+                            &lt;input asp-for=&quot;Email&quot; id=&quot;emailInput&quot; class=&quot;form-control border-start-0&quot; placeholder=&quot;name@example.com&quot; autofocus /&gt;
+                        &lt;/div&gt;
+                        &lt;span asp-validation-for=&quot;Email&quot; class=&quot;text-danger small&quot;&gt;&lt;/span&gt;
+                    &lt;/div&gt;
+
+                    &lt;div class=&quot;mb-4&quot;&gt;
+                        &lt;div class=&quot;d-flex justify-content-between align-items-center mb-1&quot;&gt;
+                            &lt;label asp-for=&quot;Password&quot; class=&quot;form-label fw-semibold small text-muted mb-0&quot;&gt;Password&lt;/label&gt;
+                        &lt;/div&gt;
+                        &lt;div class=&quot;input-group&quot;&gt;
+                            &lt;span class=&quot;input-group-text bg-light border-end-0 text-muted&quot;&gt;&lt;i class=&quot;bi bi-lock&quot;&gt;&lt;/i&gt;&lt;/span&gt;
+                            &lt;input asp-for=&quot;Password&quot; id=&quot;passwordInput&quot; class=&quot;form-control border-start-0&quot; placeholder=&quot;&#226;€&#162;&#226;€&#162;&#226;€&#162;&#226;€&#162;&#226;€&#162;&#226;€&#162;&#226;€&#162;&#226;€&#162;&quot; /&gt;
+                        &lt;/div&gt;
+                        &lt;span asp-validation-for=&quot;Password&quot; class=&quot;text-danger small&quot;&gt;&lt;/span&gt;
+                    &lt;/div&gt;
+
+                    &lt;button type=&quot;submit&quot; class=&quot;btn btn-primary w-100 py-2 rounded-pill fw-semibold shadow-sm mb-3&quot;&gt;
+                        &lt;i class=&quot;bi bi-box-arrow-in-right me-1&quot;&gt;&lt;/i&gt; Sign In
+                    &lt;/button&gt;
+
+                    &lt;div class=&quot;text-center small text-muted&quot;&gt;
+                        Don&#39;t have an account yet? 
+                        &lt;a asp-action=&quot;Register&quot; class=&quot;text-primary text-decoration-none fw-semibold&quot;&gt;Register here&lt;/a&gt;
+                    &lt;/div&gt;
+                &lt;/form&gt;
+
+                &lt;!-- Fast Demo Helper Buttons for Quick Evaluation --&gt;
+                &lt;div class=&quot;mt-4 pt-3 border-top&quot;&gt;
+                    &lt;span class=&quot;d-block small text-muted text-center mb-2 fw-semibold&quot;&gt;Quick Demo Fill:&lt;/span&gt;
+                    &lt;div class=&quot;d-flex flex-wrap gap-2 justify-content-center&quot;&gt;
+                        &lt;button type=&quot;button&quot; class=&quot;btn btn-sm btn-outline-danger rounded-pill&quot; onclick=&quot;fillCredentials(&#39;admin@hometuition.com&#39;, &#39;Admin@123&#39;)&quot;&gt;
+                            Admin Demo
+                        &lt;/button&gt;
+                        &lt;button type=&quot;button&quot; class=&quot;btn btn-sm btn-outline-primary rounded-pill&quot; onclick=&quot;fillCredentials(&#39;parent@hometuition.com&#39;, &#39;Parent@123&#39;)&quot;&gt;
+                            Parent Demo
+                        &lt;/button&gt;
+                        &lt;button type=&quot;button&quot; class=&quot;btn btn-sm btn-outline-warning text-dark rounded-pill&quot; onclick=&quot;fillCredentials(&#39;priya.maths@hometuition.com&#39;, &#39;Teacher@123&#39;)&quot;&gt;
+                            Teacher Demo
+                        &lt;/button&gt;
+                    &lt;/div&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+&lt;/div&gt;
+
+@section Scripts {
+    &lt;partial name=&quot;_ValidationScriptsPartial&quot; /&gt;
+    &lt;script&gt;
+        function fillCredentials(email, pwd) {
+            document.getElementById(&#39;emailInput&#39;).value = email;
+            document.getElementById(&#39;passwordInput&#39;).value = pwd;
+        }
+    &lt;/script&gt;
+}</code></pre>
+  <div class="notes-box"><strong>Evaluation Viva Note:</strong> Implements AntiForgeryToken protection, floating form fields, and client-side validation triggers.</div>
+</div><div class="page">
+  <div class="report-header">
+    <div>
+      <div class="report-title">BCA 5th Semester Mini Project Report &bull; Source Code Appendix</div>
+      <div class="module-tag">Module 5: Presentation Layer (Razor Views & Frontend UI)</div>
+    </div>
+    <div class="page-number-tag">Page 32 of 35</div>
+  </div>
+  <div class="file-name">Views/Account/Register.cshtml</div>
+  <div class="file-desc"><strong>Purpose:</strong> Registration Interface - Dynamic Role Switcher (Parent vs Teacher) with Form Validation</div>
+  <pre><code>@model HomeTuitionConnect.Models.ViewModels.RegisterViewModel
+@{
+    ViewData[&quot;Title&quot;] = &quot;Create Account&quot;;
+}
+
+&lt;div class=&quot;container py-5&quot;&gt;
+    &lt;div class=&quot;auth-card-wide&quot;&gt;
+        &lt;div class=&quot;card border-0 shadow rounded-4 overflow-hidden bg-white&quot;&gt;
+            &lt;div class=&quot;card-header bg-dark-navy text-white text-center py-4 border-0&quot;&gt;
+                &lt;div class=&quot;brand-icon bg-primary text-white rounded-3 d-inline-flex align-items-center justify-content-center mb-2&quot;&gt;
+                    &lt;i class=&quot;bi bi-mortarboard-fill fs-5&quot;&gt;&lt;/i&gt;
+                &lt;/div&gt;
+                &lt;h4 class=&quot;fw-bold mb-1&quot;&gt;Create an Account&lt;/h4&gt;
+                &lt;p class=&quot;text-white-50 small mb-0&quot;&gt;Join Home Tuition Connect as a Parent or Tutor&lt;/p&gt;
+            &lt;/div&gt;
+
+            &lt;div class=&quot;card-body p-4 p-md-5&quot;&gt;
+                &lt;form asp-action=&quot;Register&quot; method=&quot;post&quot; id=&quot;registerForm&quot;&gt;
+                    @Html.AntiForgeryToken()
+
+                    &lt;div asp-validation-summary=&quot;ModelOnly&quot; class=&quot;alert alert-danger small py-2&quot; role=&quot;alert&quot;&gt;&lt;/div&gt;
+
+                    &lt;!-- Step 1: Role Selection --&gt;
+                    &lt;div class=&quot;mb-4 p-3 bg-light rounded-3 border&quot;&gt;
+                        &lt;label asp-for=&quot;Role&quot; class=&quot;form-label fw-bold text-dark small text-uppercase mb-2&quot;&gt;
+                            &lt;i class=&quot;bi bi-person-check-fill text-primary me-1&quot;&gt;&lt;/i&gt; I want to register as:
+                        &lt;/label&gt;
+                        &lt;select asp-for=&quot;Role&quot; id=&quot;roleSelect&quot; class=&quot;form-select form-select-lg fw-semibold&quot;&gt;
+                            &lt;option value=&quot;Parent&quot;&gt;Parent (Looking for a Home Tutor for my child)&lt;/option&gt;
+                            &lt;option value=&quot;Teacher&quot;&gt;Teacher / Tutor (Offering home tutoring services)&lt;/option&gt;
+                        &lt;/select&gt;
+                        &lt;span asp-validation-for=&quot;Role&quot; class=&quot;text-danger small&quot;&gt;&lt;/span&gt;
+                    &lt;/div&gt;
+
+                    &lt;!-- Step 2: Basic Account Details --&gt;
+                    &lt;h6 class=&quot;fw-bold text-secondary text-uppercase small tracking-wide mb-3&quot;&gt;
+                        &lt;i class=&quot;bi bi-person-badge me-1&quot;&gt;&lt;/i&gt; Account Credentials
+                    &lt;/h6&gt;
+                    &lt;div class=&quot;row g-3 mb-4&quot;&gt;
+                        &lt;div class=&quot;col-md-6&quot;&gt;
+                            &lt;label asp-for=&quot;Name&quot; class=&quot;form-label fw-semibold small text-muted&quot;&gt;Full Name *&lt;/label&gt;
+                            &lt;div class=&quot;input-group&quot;&gt;
+                                &lt;span class=&quot;input-group-text bg-light text-muted&quot;&gt;&lt;i class=&quot;bi bi-person&quot;&gt;&lt;/i&gt;&lt;/span&gt;
+                                &lt;input asp-for=&quot;Name&quot; class=&quot;form-control&quot; placeholder=&quot;e.g. Ramesh Kumar&quot; /&gt;
+                            &lt;/div&gt;
+                            &lt;span asp-validation-for=&quot;Name&quot; class=&quot;text-danger small&quot;&gt;&lt;/span&gt;
+                        &lt;/div&gt;
+
+                        &lt;div class=&quot;col-md-6&quot;&gt;
+                            &lt;label asp-for=&quot;Email&quot; class=&quot;form-label fw-semibold small text-muted&quot;&gt;Email Address *&lt;/label&gt;
+                            &lt;div class=&quot;input-group&quot;&gt;
+                                &lt;span class=&quot;input-group-text bg-light text-muted&quot;&gt;&lt;i class=&quot;bi bi-envelope&quot;&gt;&lt;/i&gt;&lt;/span&gt;
+                                &lt;input asp-for=&quot;Email&quot; class=&quot;form-control&quot; placeholder=&quot;name@example.com&quot; /&gt;
+                            &lt;/div&gt;
+                            &lt;span asp-validation-for=&quot;Email&quot; class=&quot;text-danger small&quot;&gt;&lt;/span&gt;
+                        &lt;/div&gt;
+
+                        &lt;div class=&quot;col-md-6&quot;&gt;
+                            &lt;label asp-for=&quot;Phone&quot; class=&quot;form-label fw-semibold small text-muted&quot;&gt;Phone Number *&lt;/label&gt;
+                            &lt;div class=&quot;input-group&quot;&gt;
+                                &lt;span class=&quot;input-group-text bg-light text-muted&quot;&gt;&lt;i class=&quot;bi bi-telephone&quot;&gt;&lt;/i&gt;&lt;/span&gt;
+                                &lt;input asp-for=&quot;Phone&quot; class=&quot;form-control&quot; placeholder=&quot;+91 98765 43210&quot; /&gt;
+                            &lt;/div&gt;
+                            &lt;span asp-validation-for=&quot;Phone&quot; class=&quot;text-danger small&quot;&gt;&lt;/span&gt;
+                        &lt;/div&gt;
+
+                        &lt;div class=&quot;col-md-6&quot;&gt;
+                            &lt;label asp-for=&quot;Password&quot; class=&quot;form-label fw-semibold small text-muted&quot;&gt;Password *&lt;/label&gt;
+                            &lt;div class=&quot;input-group&quot;&gt;
+                                &lt;span class=&quot;input-group-text bg-light text-muted&quot;&gt;&lt;i class=&quot;bi bi-lock&quot;&gt;&lt;/i&gt;&lt;/span&gt;
+                                &lt;input asp-for=&quot;Password&quot; class=&quot;form-control&quot; placeholder=&quot;Min. 6 characters&quot; /&gt;
+                            &lt;/div&gt;
+                            &lt;span asp-validation-for=&quot;Password&quot; class=&quot;text-danger small&quot;&gt;&lt;/span&gt;
+                        &lt;/div&gt;
+
+                        &lt;div class=&quot;col-md-6&quot;&gt;
+                            &lt;label asp-for=&quot;ConfirmPassword&quot; class=&quot;form-label fw-semibold small text-muted&quot;&gt;Confirm Password *&lt;/label&gt;
+                            &lt;div class=&quot;input-group&quot;&gt;
+                                &lt;span class=&quot;input-group-text bg-light text-muted&quot;&gt;&lt;i class=&quot;bi bi-lock-fill&quot;&gt;&lt;/i&gt;&lt;/span&gt;
+                                &lt;input asp-for=&quot;ConfirmPassword&quot; class=&quot;form-control&quot; placeholder=&quot;Re-type password&quot; /&gt;
+                            &lt;/div&gt;
+                            &lt;span asp-validation-for=&quot;ConfirmPassword&quot; class=&quot;text-danger small&quot;&gt;&lt;/span&gt;
+                        &lt;/div&gt;
+                    &lt;/div&gt;
+
+                    &lt;!-- Step 3A: Parent Specific Fields --&gt;
+                    &lt;div id=&quot;parentFieldsSection&quot; class=&quot;mb-4&quot;&gt;
+                        &lt;div class=&quot;border-top pt-3&quot;&gt;
+                            &lt;h6 class=&quot;fw-bold text-primary text-uppercase small tracking-wide mb-3&quot;&gt;
+                                &lt;i class=&quot;bi bi-house-door me-1&quot;&gt;&lt;/i&gt; Parent Profile Details
+                            &lt;/h6&gt;
+                            &lt;div class=&quot;mb-3&quot;&gt;
+                                &lt;label asp-for=&quot;Address&quot; class=&quot;form-label fw-semibold small text-muted&quot;&gt;Residential Address / Locality *&lt;/label&gt;
+                                &lt;textarea asp-for=&quot;Address&quot; class=&quot;form-control&quot; rows=&quot;2&quot; placeholder=&quot;e.g. House No. 204, Green Avenue, Sector 21, Gurugram&quot;&gt;&lt;/textarea&gt;
+                                &lt;span asp-validation-for=&quot;Address&quot; class=&quot;text-danger small&quot;&gt;&lt;/span&gt;
+                                &lt;div class=&quot;form-text small&quot;&gt;Your exact address is kept private and only revealed to a tutor once you accept their application.&lt;/div&gt;</code></pre>
+  <div class="notes-box"><strong>Evaluation Viva Note:</strong> Dynamic UI switching allowing users to register as Parent or Teacher, showing relevant input fields dynamically.</div>
+</div><div class="page">
+  <div class="report-header">
+    <div>
+      <div class="report-title">BCA 5th Semester Mini Project Report &bull; Source Code Appendix</div>
+      <div class="module-tag">Module 5: Presentation Layer (Razor Views & Frontend UI)</div>
+    </div>
+    <div class="page-number-tag">Page 33 of 35</div>
+  </div>
+  <div class="file-name">Views/Parent/PostQuery.cshtml</div>
+  <div class="file-desc"><strong>Purpose:</strong> Parent Portal - Tuition Requirement Creation Form with Subject and Schedule Selectors</div>
+  <pre><code>@model HomeTuitionConnect.Models.ViewModels.PostQueryViewModel
+@{
+    ViewData[&quot;Title&quot;] = &quot;Post Tuition Query&quot;;
+}
+
+&lt;div class=&quot;container py-5&quot;&gt;
+    &lt;div class=&quot;auth-card-wide&quot;&gt;
+        &lt;div class=&quot;card border-0 shadow rounded-4 overflow-hidden bg-white&quot;&gt;
+            &lt;div class=&quot;card-header bg-dark-navy text-white text-center py-4 border-0&quot;&gt;
+                &lt;div class=&quot;brand-icon bg-primary text-white rounded-3 d-inline-flex align-items-center justify-content-center mb-2&quot;&gt;
+                    &lt;i class=&quot;bi bi-pencil-square fs-5&quot;&gt;&lt;/i&gt;
+                &lt;/div&gt;
+                &lt;h4 class=&quot;fw-bold mb-1&quot;&gt;Post a Tuition Requirement&lt;/h4&gt;
+                &lt;p class=&quot;text-white-50 small mb-0&quot;&gt;Describe your child&#39;s tutoring needs to attract qualified home tutors&lt;/p&gt;
+            &lt;/div&gt;
+
+            &lt;div class=&quot;card-body p-4 p-md-5&quot;&gt;
+                &lt;form asp-action=&quot;PostQuery&quot; method=&quot;post&quot;&gt;
+                    @Html.AntiForgeryToken()
+
+                    &lt;div asp-validation-summary=&quot;ModelOnly&quot; class=&quot;alert alert-danger small py-2&quot; role=&quot;alert&quot;&gt;&lt;/div&gt;
+
+                    &lt;div class=&quot;row g-3 mb-4&quot;&gt;
+                        &lt;div class=&quot;col-md-6&quot;&gt;
+                            &lt;label asp-for=&quot;Class&quot; class=&quot;form-label fw-semibold small text-muted&quot;&gt;Class / Grade *&lt;/label&gt;
+                            &lt;div class=&quot;input-group&quot;&gt;
+                                &lt;span class=&quot;input-group-text bg-light text-muted&quot;&gt;&lt;i class=&quot;bi bi-mortarboard&quot;&gt;&lt;/i&gt;&lt;/span&gt;
+                                &lt;input asp-for=&quot;Class&quot; class=&quot;form-control&quot; placeholder=&quot;e.g. Class 10 (CBSE) or Grade 8&quot; autofocus /&gt;
+                            &lt;/div&gt;
+                            &lt;span asp-validation-for=&quot;Class&quot; class=&quot;text-danger small&quot;&gt;&lt;/span&gt;
+                        &lt;/div&gt;
+
+                        &lt;div class=&quot;col-md-6&quot;&gt;
+                            &lt;label asp-for=&quot;Subject&quot; class=&quot;form-label fw-semibold small text-muted&quot;&gt;Subject(s) Needed *&lt;/label&gt;
+                            &lt;div class=&quot;input-group&quot;&gt;
+                                &lt;span class=&quot;input-group-text bg-light text-muted&quot;&gt;&lt;i class=&quot;bi bi-book&quot;&gt;&lt;/i&gt;&lt;/span&gt;
+                                &lt;input asp-for=&quot;Subject&quot; class=&quot;form-control&quot; placeholder=&quot;e.g. Mathematics &amp; Science&quot; /&gt;
+                            &lt;/div&gt;
+                            &lt;span asp-validation-for=&quot;Subject&quot; class=&quot;text-danger small&quot;&gt;&lt;/span&gt;
+                        &lt;/div&gt;
+
+                        &lt;div class=&quot;col-md-6&quot;&gt;
+                            &lt;label asp-for=&quot;Location&quot; class=&quot;form-label fw-semibold small text-muted&quot;&gt;Locality / Area *&lt;/label&gt;
+                            &lt;div class=&quot;input-group&quot;&gt;
+                                &lt;span class=&quot;input-group-text bg-light text-muted&quot;&gt;&lt;i class=&quot;bi bi-geo-alt&quot;&gt;&lt;/i&gt;&lt;/span&gt;
+                                &lt;input asp-for=&quot;Location&quot; class=&quot;form-control&quot; placeholder=&quot;e.g. Sector 14, Gurugram&quot; /&gt;
+                            &lt;/div&gt;
+                            &lt;span asp-validation-for=&quot;Location&quot; class=&quot;text-danger small&quot;&gt;&lt;/span&gt;
+                        &lt;/div&gt;
+
+                        &lt;div class=&quot;col-md-6&quot;&gt;
+                            &lt;label asp-for=&quot;Budget&quot; class=&quot;form-label fw-semibold small text-muted&quot;&gt;Monthly Budget (&#226;‚&#185;) *&lt;/label&gt;
+                            &lt;div class=&quot;input-group&quot;&gt;
+                                &lt;span class=&quot;input-group-text bg-light text-muted&quot;&gt;&#226;‚&#185;&lt;/span&gt;
+                                &lt;input asp-for=&quot;Budget&quot; class=&quot;form-control&quot; type=&quot;number&quot; step=&quot;100&quot; placeholder=&quot;e.g. 7500&quot; /&gt;
+                            &lt;/div&gt;
+                            &lt;span asp-validation-for=&quot;Budget&quot; class=&quot;text-danger small&quot;&gt;&lt;/span&gt;
+                        &lt;/div&gt;
+
+                        &lt;div class=&quot;col-12&quot;&gt;
+                            &lt;label asp-for=&quot;PreferredTime&quot; class=&quot;form-label fw-semibold small text-muted&quot;&gt;Preferred Days &amp; Timings *&lt;/label&gt;
+                            &lt;div class=&quot;input-group&quot;&gt;
+                                &lt;span class=&quot;input-group-text bg-light text-muted&quot;&gt;&lt;i class=&quot;bi bi-clock&quot;&gt;&lt;/i&gt;&lt;/span&gt;
+                                &lt;input asp-for=&quot;PreferredTime&quot; class=&quot;form-control&quot; placeholder=&quot;e.g. Mon-Wed-Fri, 5:00 PM - 6:30 PM&quot; /&gt;
+                            &lt;/div&gt;
+                            &lt;span asp-validation-for=&quot;PreferredTime&quot; class=&quot;text-danger small&quot;&gt;&lt;/span&gt;
+                        &lt;/div&gt;
+
+                        &lt;div class=&quot;col-12&quot;&gt;
+                            &lt;label asp-for=&quot;Description&quot; class=&quot;form-label fw-semibold small text-muted&quot;&gt;Specific Requirements / Focus Areas (Optional)&lt;/label&gt;
+                            &lt;textarea asp-for=&quot;Description&quot; class=&quot;form-control&quot; rows=&quot;4&quot; placeholder=&quot;Mention syllabus (CBSE/ICSE/State), student weak points, preparation goals, or expectations from the tutor...&quot;&gt;&lt;/textarea&gt;
+                            &lt;span asp-validation-for=&quot;Description&quot; class=&quot;text-danger small&quot;&gt;&lt;/span&gt;
+                        &lt;/div&gt;
+                    &lt;/div&gt;
+
+                    &lt;div class=&quot;d-flex gap-3&quot;&gt;
+                        &lt;button type=&quot;submit&quot; class=&quot;btn btn-primary rounded-pill px-4 py-2 flex-grow-1 shadow-sm fw-semibold&quot;&gt;
+                            &lt;i class=&quot;bi bi-check-circle-fill me-1&quot;&gt;&lt;/i&gt; Publish Tuition Requirement
+                        &lt;/button&gt;
+                        &lt;a asp-action=&quot;Dashboard&quot; class=&quot;btn btn-outline-secondary rounded-pill px-4 py-2&quot;&gt;
+                            Cancel
+                        &lt;/a&gt;
+                    &lt;/div&gt;
+                &lt;/form&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+&lt;/div&gt;
+
+@section Scripts {
+    &lt;partial name=&quot;_ValidationScriptsPartial&quot; /&gt;
+}</code></pre>
+  <div class="notes-box"><strong>Evaluation Viva Note:</strong> Form enabling parents to post tutoring needs with subject selection, class levels, budget input, and timing preferences.</div>
+</div><div class="page">
+  <div class="report-header">
+    <div>
+      <div class="report-title">BCA 5th Semester Mini Project Report &bull; Source Code Appendix</div>
+      <div class="module-tag">Module 5: Presentation Layer (Razor Views & Frontend UI)</div>
+    </div>
+    <div class="page-number-tag">Page 34 of 35</div>
+  </div>
+  <div class="file-name">Views/Teacher/Apply.cshtml</div>
+  <div class="file-desc"><strong>Purpose:</strong> Teacher Portal - Proposal Pitch Submission Form with Requirement Overview</div>
+  <pre><code>@model HomeTuitionConnect.Models.ViewModels.ApplyQueryViewModel
+@{
+    ViewData[&quot;Title&quot;] = &quot;Apply for Tuition Requirement&quot;;
+}
+
+&lt;div class=&quot;container py-5&quot;&gt;
+    &lt;div class=&quot;auth-card-wide&quot;&gt;
+        &lt;div class=&quot;card border-0 shadow rounded-4 overflow-hidden bg-white&quot;&gt;
+            &lt;div class=&quot;card-header bg-dark-navy text-white text-center py-4 border-0&quot;&gt;
+                &lt;div class=&quot;brand-icon bg-primary text-white rounded-3 d-inline-flex align-items-center justify-content-center mb-2&quot;&gt;
+                    &lt;i class=&quot;bi bi-send-fill fs-5&quot;&gt;&lt;/i&gt;
+                &lt;/div&gt;
+                &lt;h4 class=&quot;fw-bold mb-1&quot;&gt;Submit Tutor Application&lt;/h4&gt;
+                &lt;p class=&quot;text-white-50 small mb-0&quot;&gt;Apply to provide home tuition for this parent requirement&lt;/p&gt;
+            &lt;/div&gt;
+
+            &lt;div class=&quot;card-body p-4 p-md-5&quot;&gt;
+                &lt;!-- Query Details Summary Box --&gt;
+                @if (Model.Query != null)
+                {
+                    &lt;div class=&quot;p-4 bg-light rounded-4 border mb-4&quot;&gt;
+                        &lt;div class=&quot;d-flex flex-wrap justify-content-between align-items-center mb-2&quot;&gt;
+                            &lt;span class=&quot;badge badge-status-open px-3 py-1 rounded-pill small&quot;&gt;
+                                Requirement #@Model.Query.QueryID
+                            &lt;/span&gt;
+                            &lt;span class=&quot;fs-5 fw-bold text-success&quot;&gt;
+                                &#226;‚&#185;@Model.Query.Budget.ToString(&quot;N0&quot;) &lt;span class=&quot;fs-6 text-muted fw-normal&quot;&gt;/ month&lt;/span&gt;
+                            &lt;/span&gt;
+                        &lt;/div&gt;
+
+                        &lt;h4 class=&quot;fw-bold text-dark mb-1&quot;&gt;@Model.Query.Class - &lt;span class=&quot;text-primary&quot;&gt;@Model.Query.Subject&lt;/span&gt;&lt;/h4&gt;
+                        
+                        &lt;div class=&quot;row g-2 mt-2 pt-2 border-top text-muted small&quot;&gt;
+                            &lt;div class=&quot;col-md-6&quot;&gt;
+                                &lt;i class=&quot;bi bi-geo-alt-fill text-danger me-1&quot;&gt;&lt;/i&gt; &lt;strong&gt;Location:&lt;/strong&gt; @Model.Query.Location
+                            &lt;/div&gt;
+                            &lt;div class=&quot;col-md-6&quot;&gt;
+                                &lt;i class=&quot;bi bi-clock-fill text-secondary me-1&quot;&gt;&lt;/i&gt; &lt;strong&gt;Timings:&lt;/strong&gt; @Model.Query.PreferredTime
+                            &lt;/div&gt;
+                        &lt;/div&gt;
+
+                        @if (!string.IsNullOrWhiteSpace(Model.Query.Description))
+                        {
+                            &lt;div class=&quot;mt-3 p-3 bg-white rounded-3 border small&quot;&gt;
+                                &lt;strong&gt;Parent&#39;s Requirements:&lt;/strong&gt; @Model.Query.Description
+                            &lt;/div&gt;
+                        }
+                    &lt;/div&gt;
+                }
+
+                &lt;!-- Application Form --&gt;
+                &lt;form asp-action=&quot;Apply&quot; method=&quot;post&quot;&gt;
+                    @Html.AntiForgeryToken()
+                    &lt;input type=&quot;hidden&quot; asp-for=&quot;QueryID&quot; /&gt;
+
+                    &lt;div asp-validation-summary=&quot;ModelOnly&quot; class=&quot;alert alert-danger small py-2&quot; role=&quot;alert&quot;&gt;&lt;/div&gt;
+
+                    &lt;div class=&quot;mb-4&quot;&gt;
+                        &lt;label asp-for=&quot;Message&quot; class=&quot;form-label fw-bold text-dark small text-uppercase&quot;&gt;
+                            &lt;i class=&quot;bi bi-chat-left-dots-fill text-primary me-1&quot;&gt;&lt;/i&gt; Your Application Pitch to the Parent *
+                        &lt;/label&gt;
+                        &lt;textarea asp-for=&quot;Message&quot; class=&quot;form-control&quot; rows=&quot;5&quot; placeholder=&quot;Explain your educational background, relevant teaching experience in these subjects, methodology, and why you are the best fit for this student...&quot;&gt;&lt;/textarea&gt;
+                        &lt;span asp-validation-for=&quot;Message&quot; class=&quot;text-danger small&quot;&gt;&lt;/span&gt;
+                        &lt;div class=&quot;form-text small&quot;&gt;
+                            &lt;i class=&quot;bi bi-shield-lock me-1&quot;&gt;&lt;/i&gt; Your profile qualifications and expected fees are attached automatically to this proposal.
+                        &lt;/div&gt;
+                    &lt;/div&gt;
+
+                    &lt;div class=&quot;d-flex gap-3&quot;&gt;
+                        &lt;button type=&quot;submit&quot; class=&quot;btn btn-primary rounded-pill px-4 py-2 flex-grow-1 shadow-sm fw-semibold&quot;&gt;
+                            &lt;i class=&quot;bi bi-send-fill me-1&quot;&gt;&lt;/i&gt; Submit Application to Parent
+                        &lt;/button&gt;
+                        &lt;a asp-action=&quot;Dashboard&quot; class=&quot;btn btn-outline-secondary rounded-pill px-4 py-2&quot;&gt;
+                            Back to Dashboard
+                        &lt;/a&gt;
+                    &lt;/div&gt;
+                &lt;/form&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+&lt;/div&gt;
+
+@section Scripts {
+    &lt;partial name=&quot;_ValidationScriptsPartial&quot; /&gt;
+}</code></pre>
+  <div class="notes-box"><strong>Evaluation Viva Note:</strong> Displays the tuition query summary and provides a message area for teachers to submit customized tutoring pitches.</div>
+</div><div class="page">
+  <div class="report-header">
+    <div>
+      <div class="report-title">BCA 5th Semester Mini Project Report &bull; Source Code Appendix</div>
+      <div class="module-tag">Module 5: Presentation Layer (Razor Views & Frontend UI)</div>
+    </div>
+    <div class="page-number-tag">Page 35 of 35</div>
+  </div>
+  <div class="file-name">Views/Teacher/Profile.cshtml & System Execution Guidelines</div>
+  <div class="file-desc"><strong>Purpose:</strong> Teacher Profile Management Interface and Project Report Build Instructions</div>
+  <pre><code>@model HomeTuitionConnect.Models.ViewModels.TeacherProfileViewModel
+@{
+    ViewData[&quot;Title&quot;] = &quot;Tutor Profile&quot;;
+}
+
+&lt;div class=&quot;container py-5&quot;&gt;
+    &lt;div class=&quot;auth-card-wide&quot;&gt;
+        &lt;div class=&quot;card border-0 shadow rounded-4 overflow-hidden bg-white&quot;&gt;
+            &lt;div class=&quot;card-header bg-dark-navy text-white text-center py-4 border-0&quot;&gt;
+                &lt;div class=&quot;brand-icon bg-warning text-dark rounded-3 d-inline-flex align-items-center justify-content-center mb-2&quot;&gt;
+                    &lt;i class=&quot;bi bi-person-badge-fill fs-5&quot;&gt;&lt;/i&gt;
+                &lt;/div&gt;
+                &lt;h4 class=&quot;fw-bold mb-1&quot;&gt;Tutor Profile &amp; Availability&lt;/h4&gt;
+                &lt;p class=&quot;text-white-50 small mb-0&quot;&gt;Keep your teaching credentials and availability updated&lt;/p&gt;
+            &lt;/div&gt;
+
+            &lt;div class=&quot;card-body p-4 p-md-5&quot;&gt;
+                &lt;form asp-action=&quot;Profile&quot; method=&quot;post&quot;&gt;
+                    @Html.AntiForgeryToken()
+                    &lt;input type=&quot;hidden&quot; asp-for=&quot;TeacherID&quot; /&gt;
+                    &lt;input type=&quot;hidden&quot; asp-for=&quot;UserID&quot; /&gt;
+
+                    &lt;div asp-validation-summary=&quot;ModelOnly&quot; class=&quot;alert alert-danger small py-2&quot; role=&quot;alert&quot;&gt;&lt;/div&gt;
+
+                    &lt;!-- Personal Information --&gt;
+                    &lt;h6 class=&quot;fw-bold text-secondary text-uppercase small tracking-wide mb-3&quot;&gt;
+                        &lt;i class=&quot;bi bi-person me-1&quot;&gt;&lt;/i&gt; Personal Information
+                    &lt;/h6&gt;
+                    &lt;div class=&quot;row g-3 mb-4&quot;&gt;
+                        &lt;div class=&quot;col-md-6&quot;&gt;
+                            &lt;label asp-for=&quot;Name&quot; class=&quot;form-label fw-semibold small text-muted&quot;&gt;Full Name *&lt;/label&gt;
+                            &lt;input asp-for=&quot;Name&quot; class=&quot;form-control&quot; /&gt;
+                            &lt;span asp-validation-for=&quot;Name&quot; class=&quot;text-danger small&quot;&gt;&lt;/span&gt;
+                        &lt;/div&gt;
+
+                        &lt;div class=&quot;col-md-6&quot;&gt;
+                            &lt;label asp-for=&quot;Email&quot; class=&quot;form-label fw-semibold small text-muted&quot;&gt;Email Address (Login ID)&lt;/label&gt;
+                            &lt;input asp-for=&quot;Email&quot; class=&quot;form-control bg-light&quot; readonly /&gt;
+                            &lt;div class=&quot;form-text small&quot;&gt;Email cannot be modified.&lt;/div&gt;
+                        &lt;/div&gt;
+
+                        &lt;div class=&quot;col-md-6&quot;&gt;
+                            &lt;label asp-for=&quot;Phone&quot; class=&quot;form-label fw-semibold small text-muted&quot;&gt;Contact Phone Number *&lt;/label&gt;
+                            &lt;input asp-for=&quot;Phone&quot; class=&quot;form-control&quot; /&gt;
+                            &lt;span asp-validation-for=&quot;Phone&quot; class=&quot;text-danger small&quot;&gt;&lt;/span&gt;
+                        &lt;/div&gt;
+
+                        &lt;div class=&quot;col-md-6&quot;&gt;
+                            &lt;label asp-for=&quot;Location&quot; class=&quot;form-label fw-semibold small text-muted&quot;&gt;Preferred Teaching Locations *&lt;/label&gt;
+                            &lt;input asp-for=&quot;Location&quot; class=&quot;form-control&quot; /&gt;
+                            &lt;span asp-validation-for=&quot;Location&quot; class=&quot;text-danger small&quot;&gt;&lt;/span&gt;
+
+/*
+ * ===============================================================
+ * SYSTEM BUILD &amp; RUN DIRECTIVES (ACADEMIC VERIFICATION)
+ * ===============================================================
+ * Framework: .NET 10.0 (ASP.NET Core MVC)
+ * Database Engine: SQLite (HomeTuitionConnect.db)
+ * Commands:
+ *   1. Restore Dependencies: dotnet restore
+ *   2. Build Project:        dotnet build
+ *   3. Launch Application:   dotnet run
+ * Default Admin: admin@hometuition.com / Admin@123
+ * ===============================================================
+ */</code></pre>
+  <div class="notes-box"><strong>Evaluation Viva Note:</strong> Provides teacher profile editing UI and concludes the 35-page implementation report with build and execution instructions.</div>
+</div></body>
+</html>

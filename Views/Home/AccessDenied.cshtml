@@ -1,0 +1,45 @@
+@{
+    ViewData["Title"] = "Access Denied";
+}
+
+<div class="container py-5 my-5 text-center">
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-5">
+            <div class="card border-0 shadow-sm rounded-4 p-5 bg-white">
+                <div class="rounded-circle bg-danger bg-opacity-10 text-danger d-inline-flex align-items-center justify-content-center mx-auto mb-4" style="width: 80px; height: 80px;">
+                    <i class="bi bi-shield-x fs-1"></i>
+                </div>
+                <h3 class="fw-bold mb-2 text-dark">Access Denied</h3>
+                <p class="text-muted mb-4">
+                    You do not possess the required role permissions to view or perform actions in this restricted section.
+                </p>
+                <div class="d-grid gap-2">
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-primary rounded-pill">
+                        <i class="bi bi-house-door me-1"></i> Return to Homepage
+                    </a>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        @if (User.IsInRole("Parent"))
+                        {
+                            <a asp-controller="Parent" asp-action="Dashboard" class="btn btn-outline-secondary rounded-pill">
+                                Go to Parent Dashboard
+                            </a>
+                        }
+                        else if (User.IsInRole("Teacher"))
+                        {
+                            <a asp-controller="Teacher" asp-action="Dashboard" class="btn btn-outline-secondary rounded-pill">
+                                Go to Tutor Dashboard
+                            </a>
+                        }
+                        else if (User.IsInRole("Admin"))
+                        {
+                            <a asp-controller="Admin" asp-action="Dashboard" class="btn btn-outline-secondary rounded-pill">
+                                Go to Admin Dashboard
+                            </a>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

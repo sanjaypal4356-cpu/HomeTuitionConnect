@@ -1,0 +1,305 @@
+@model HomeTuitionConnect.Models.ViewModels.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Admin Control Portal";
+}
+
+<div class="container py-4">
+    <!-- Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="badge bg-danger px-3 py-1 rounded-pill">System Administration</span>
+                <span class="text-muted small">Platform Governance</span>
+            </div>
+            <h2 class="fw-bold mb-1 text-dark">Management Console</h2>
+            <p class="text-muted small mb-0">Oversee all users, tuition postings, and tutor applications across Home Tuition Connect.</p>
+        </div>
+        <div class="mt-3 mt-md-0">
+            <span class="badge bg-light text-dark border px-3 py-2 rounded-pill small">
+                <i class="bi bi-clock-history me-1 text-primary"></i> Last sync: @DateTime.Now.ToString("hh:mm tt")
+            </span>
+        </div>
+    </div>
+
+    <!-- Summary Metric Cards -->
+    <div class="row g-3 mb-5">
+        <div class="col-6 col-lg">
+            <div class="stat-card h-100">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-muted small fw-semibold text-uppercase">Total Users</span>
+                        <h3 class="fw-bold mb-0 mt-1 text-dark">@Model.TotalUsers</h3>
+                    </div>
+                    <div class="stat-icon bg-secondary bg-opacity-10 text-secondary">
+                        <i class="bi bi-people-fill fs-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg">
+            <div class="stat-card h-100">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-muted small fw-semibold text-uppercase">Parents</span>
+                        <h3 class="fw-bold mb-0 mt-1 text-primary">@Model.TotalParents</h3>
+                    </div>
+                    <div class="stat-icon bg-primary bg-opacity-10 text-primary">
+                        <i class="bi bi-person-heart fs-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg">
+            <div class="stat-card h-100">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-muted small fw-semibold text-uppercase">Teachers</span>
+                        <h3 class="fw-bold mb-0 mt-1 text-warning text-dark">@Model.TotalTeachers</h3>
+                    </div>
+                    <div class="stat-icon bg-warning bg-opacity-10 text-warning">
+                        <i class="bi bi-mortarboard-fill fs-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg">
+            <div class="stat-card h-100">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-muted small fw-semibold text-uppercase">Open Queries</span>
+                        <h3 class="fw-bold mb-0 mt-1 text-success">@Model.OpenQueries</h3>
+                    </div>
+                    <div class="stat-icon bg-success bg-opacity-10 text-success">
+                        <i class="bi bi-broadcast fs-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg">
+            <div class="stat-card h-100">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-muted small fw-semibold text-uppercase">Applications</span>
+                        <h3 class="fw-bold mb-0 mt-1 text-info text-dark">@Model.TotalApplications</h3>
+                    </div>
+                    <div class="stat-icon bg-info bg-opacity-10 text-info">
+                        <i class="bi bi-file-earmark-check-fill fs-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Management Tabs -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+        <div class="card-header bg-white border-bottom p-3">
+            <ul class="nav nav-pills gap-2" id="adminTab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active rounded-pill px-4 fw-semibold" id="users-tab" data-bs-toggle="tab" data-bs-target="#users-pane" type="button" role="tab" aria-controls="users-pane" aria-selected="true">
+                        <i class="bi bi-people-fill me-1"></i> All Users (@Model.Users.Count)
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link rounded-pill px-4 fw-semibold" id="queries-tab" data-bs-toggle="tab" data-bs-target="#queries-pane" type="button" role="tab" aria-controls="queries-pane" aria-selected="false">
+                        <i class="bi bi-journal-bookmark-fill me-1"></i> Tuition Queries (@Model.Queries.Count)
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link rounded-pill px-4 fw-semibold" id="apps-tab" data-bs-toggle="tab" data-bs-target="#apps-pane" type="button" role="tab" aria-controls="apps-pane" aria-selected="false">
+                        <i class="bi bi-inbox-fill me-1"></i> Applications (@Model.Applications.Count)
+                    </button>
+                </li>
+            </ul>
+        </div>
+
+        <div class="card-body p-0">
+            <div class="tab-content" id="adminTabContent">
+                <!-- TAB 1: ALL USERS -->
+                <div class="tab-pane fade show active p-4" id="users-pane" role="tabpanel" aria-labelledby="users-tab" tabindex="0">
+                    <div class="table-responsive">
+                        <table class="table table-hover table-custom align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>User ID</th>
+                                    <th>Name</th>
+                                    <th>Contact Info</th>
+                                    <th>Role</th>
+                                    <th>Details / Address</th>
+                                    <th>Joined On</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var u in Model.Users)
+                                {
+                                    var roleBadgeClass = u.Role switch
+                                    {
+                                        "Admin" => "bg-danger text-white",
+                                        "Teacher" => "bg-warning text-dark",
+                                        "Parent" => "bg-primary text-white",
+                                        _ => "bg-secondary text-white"
+                                    };
+
+                                    <tr>
+                                        <td><code class="text-dark bg-light px-2 py-1 rounded">#@u.UserID</code></td>
+                                        <td class="fw-semibold text-dark">@u.Name</td>
+                                        <td>
+                                            <div><i class="bi bi-envelope me-1 text-muted"></i>@u.Email</div>
+                                            <div class="small text-muted"><i class="bi bi-telephone me-1"></i>@u.Phone</div>
+                                        </td>
+                                        <td>
+                                            <span class="badge @roleBadgeClass px-3 py-1 rounded-pill small">@u.Role</span>
+                                        </td>
+                                        <td class="small text-muted" style="max-width: 250px;">
+                                            @u.ExtraDetails
+                                        </td>
+                                        <td class="small text-muted">@u.CreatedAt.ToString("dd MMM yyyy")</td>
+                                        <td class="text-end">
+                                            @if (u.UserID == Model.CurrentAdminUserId)
+                                            {
+                                                <span class="badge bg-light text-muted border px-2 py-1 rounded-pill small" title="Cannot delete your current active admin account">
+                                                    <i class="bi bi-shield-lock me-1"></i> (You)
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <form asp-action="DeleteUser" method="post" class="d-inline m-0" onsubmit="return confirm('Permanently delete user @u.Name (#@u.UserID) and all associated profiles/queries/applications?');">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="userId" value="@u.UserID" />
+                                                    <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3">
+                                                        <i class="bi bi-trash3-fill me-1"></i> Delete
+                                                    </button>
+                                                </form>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB 2: TUITION QUERIES -->
+                <div class="tab-pane fade p-4" id="queries-pane" role="tabpanel" aria-labelledby="queries-tab" tabindex="0">
+                    <div class="table-responsive">
+                        <table class="table table-hover table-custom align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Query ID</th>
+                                    <th>Parent</th>
+                                    <th>Class & Subject</th>
+                                    <th>Location</th>
+                                    <th>Budget</th>
+                                    <th>Schedule</th>
+                                    <th>Status</th>
+                                    <th>Applications</th>
+                                    <th>Date Posted</th>
+                                    <th class="text-end">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var q in Model.Queries)
+                                {
+                                    var qStatusBadge = q.Status switch
+                                    {
+                                        "Open" => "badge-status-open",
+                                        "Assigned" => "badge-status-assigned",
+                                        "Closed" => "badge-status-closed",
+                                        _ => "bg-secondary text-white"
+                                    };
+
+                                    <tr>
+                                        <td><code class="text-dark bg-light px-2 py-1 rounded">#@q.QueryID</code></td>
+                                        <td>
+                                            <div class="fw-semibold text-dark">@q.ParentName</div>
+                                            <div class="small text-muted">@q.ParentEmail</div>
+                                        </td>
+                                        <td>
+                                            <div class="fw-bold text-dark">@q.Class</div>
+                                            <div class="small text-primary">@q.Subject</div>
+                                        </td>
+                                        <td class="small">@q.Location</td>
+                                        <td class="fw-bold text-success">₹@q.Budget.ToString("N0")</td>
+                                        <td class="small text-muted">@q.PreferredTime</td>
+                                        <td>
+                                            <span class="badge @qStatusBadge px-2 py-1 rounded-pill small">@q.Status</span>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-light text-dark border px-2 py-1 rounded-pill small">
+                                                @q.ApplicationCount applicant(s)
+                                            </span>
+                                        </td>
+                                        <td class="small text-muted">@q.DatePosted.ToString("dd MMM yyyy")</td>
+                                        <td class="text-end">
+                                            <form asp-action="DeleteQuery" method="post" class="d-inline m-0" onsubmit="return confirm('Delete Tuition Query #@q.QueryID? This will also remove all tutor applications submitted for it.');">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="queryId" value="@q.QueryID" />
+                                                <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3">
+                                                    <i class="bi bi-trash3-fill me-1"></i> Delete
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB 3: APPLICATIONS -->
+                <div class="tab-pane fade p-4" id="apps-pane" role="tabpanel" aria-labelledby="apps-tab" tabindex="0">
+                    <div class="table-responsive">
+                        <table class="table table-hover table-custom align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>App ID</th>
+                                    <th>Target Query</th>
+                                    <th>Parent</th>
+                                    <th>Applicant Tutor</th>
+                                    <th>Proposal Message</th>
+                                    <th>Status</th>
+                                    <th>Applied Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var a in Model.Applications)
+                                {
+                                    var aStatusBadge = a.Status switch
+                                    {
+                                        "Accepted" => "badge-status-accepted",
+                                        "Rejected" => "badge-status-rejected",
+                                        _ => "badge-status-pending"
+                                    };
+
+                                    <tr>
+                                        <td><code class="text-dark bg-light px-2 py-1 rounded">#@a.ApplicationID</code></td>
+                                        <td>
+                                            <div class="fw-bold text-dark">@a.QueryTitle</div>
+                                            <div class="small text-muted">Query #@a.QueryID</div>
+                                        </td>
+                                        <td class="small">@a.ParentName</td>
+                                        <td>
+                                            <div class="fw-semibold text-dark">@a.TeacherName</div>
+                                            <div class="small text-muted">@a.TeacherEmail</div>
+                                        </td>
+                                        <td class="small text-muted" style="max-width: 320px;">
+                                            @(a.Message.Length > 120 ? a.Message.Substring(0, 117) + "..." : a.Message)
+                                        </td>
+                                        <td>
+                                            <span class="badge @aStatusBadge px-2 py-1 rounded-pill small">@a.Status</span>
+                                        </td>
+                                        <td class="small text-muted">@a.AppliedDate.ToString("dd MMM yyyy, hh:mm tt")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

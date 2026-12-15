@@ -1,0 +1,92 @@
+@model HomeTuitionConnect.Models.ViewModels.PostQueryViewModel
+@{
+    ViewData["Title"] = "Post Tuition Query";
+}
+
+<div class="container py-5">
+    <div class="auth-card-wide">
+        <div class="card border-0 shadow rounded-4 overflow-hidden bg-white">
+            <div class="card-header bg-dark-navy text-white text-center py-4 border-0">
+                <div class="brand-icon bg-primary text-white rounded-3 d-inline-flex align-items-center justify-content-center mb-2">
+                    <i class="bi bi-pencil-square fs-5"></i>
+                </div>
+                <h4 class="fw-bold mb-1">Post a Tuition Requirement</h4>
+                <p class="text-white-50 small mb-0">Describe your child's tutoring needs to attract qualified home tutors</p>
+            </div>
+
+            <div class="card-body p-4 p-md-5">
+                <form asp-action="PostQuery" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger small py-2" role="alert"></div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label asp-for="Class" class="form-label fw-semibold small text-muted">Class / Grade *</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light text-muted"><i class="bi bi-mortarboard"></i></span>
+                                <input asp-for="Class" class="form-control" placeholder="e.g. Class 10 (CBSE) or Grade 8" autofocus />
+                            </div>
+                            <span asp-validation-for="Class" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Subject" class="form-label fw-semibold small text-muted">Subject(s) Needed *</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light text-muted"><i class="bi bi-book"></i></span>
+                                <input asp-for="Subject" class="form-control" placeholder="e.g. Mathematics & Science" />
+                            </div>
+                            <span asp-validation-for="Subject" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Location" class="form-label fw-semibold small text-muted">Locality / Area *</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light text-muted"><i class="bi bi-geo-alt"></i></span>
+                                <input asp-for="Location" class="form-control" placeholder="e.g. Sector 14, Gurugram" />
+                            </div>
+                            <span asp-validation-for="Location" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Budget" class="form-label fw-semibold small text-muted">Monthly Budget (₹) *</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light text-muted">₹</span>
+                                <input asp-for="Budget" class="form-control" type="number" step="100" placeholder="e.g. 7500" />
+                            </div>
+                            <span asp-validation-for="Budget" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="PreferredTime" class="form-label fw-semibold small text-muted">Preferred Days & Timings *</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light text-muted"><i class="bi bi-clock"></i></span>
+                                <input asp-for="PreferredTime" class="form-control" placeholder="e.g. Mon-Wed-Fri, 5:00 PM - 6:30 PM" />
+                            </div>
+                            <span asp-validation-for="PreferredTime" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="Description" class="form-label fw-semibold small text-muted">Specific Requirements / Focus Areas (Optional)</label>
+                            <textarea asp-for="Description" class="form-control" rows="4" placeholder="Mention syllabus (CBSE/ICSE/State), student weak points, preparation goals, or expectations from the tutor..."></textarea>
+                            <span asp-validation-for="Description" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-3">
+                        <button type="submit" class="btn btn-primary rounded-pill px-4 py-2 flex-grow-1 shadow-sm fw-semibold">
+                            <i class="bi bi-check-circle-fill me-1"></i> Publish Tuition Requirement
+                        </button>
+                        <a asp-action="Dashboard" class="btn btn-outline-secondary rounded-pill px-4 py-2">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,57 @@
+## ASP.NET Core / .NET 10 (.NET)
+bin/
+obj/
+out/
+publish/
+artifacts/
+*.dll
+*.exe
+*.pdb
+*.cache
+*.nupkg
+*.snupkg
+project.lock.json
+project.fragment.lock.json
+
+## Visual Studio / VS Code / Rider
+.vs/
+.vscode/
+.idea/
+*.user
+*.userosscache
+*.sln.docstates
+*.suo
+*.csproj.user
+
+## Local Databases (SQLite / LocalDB)
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+*.sqlite
+*.sqlite3
+*.mdf
+*.ldf
+
+## Secrets, Environment Files & Local Overrides
+.env
+.env.*
+secrets.json
+appsettings.Local.json
+appsettings.*.local.json
+*.pfx
+*.key
+*.pem
+
+## Logs, Test Results & Temporary Files
+*.log
+logs/
+TestResults/
+coverage*/
+*.pid
+
+## OS Generated Files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store

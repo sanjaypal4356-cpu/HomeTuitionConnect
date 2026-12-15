@@ -1,0 +1,343 @@
+﻿@model HomeTuitionConnect.Models.ViewModels.LandingPageViewModel
+@{
+    ViewData["Title"] = "Connect with Verified Local Home Tutors";
+}
+
+<!-- Hero Section -->
+<section class="hero-section text-center">
+    <div class="container position-relative">
+        <div class="row justify-content-center">
+            <div class="col-lg-10 col-xl-9">
+                <div class="hero-badge d-inline-flex align-items-center text-white rounded-pill px-3 py-2 mb-4 small fw-medium">
+                    <i class="bi bi-stars text-warning me-2"></i> Trusted 1-on-1 Local Home Tuition Platform
+                </div>
+
+                <h1 class="display-4 fw-extrabold text-white mb-3 lh-sm">
+                    Find the Best <span class="text-primary-accent">Home Tutors</span> in Your Locality
+                </h1>
+
+                <p class="hero-lead mx-auto mb-4">
+                    HomeTuitionConnect bridges the gap between parents seeking personalized 1-on-1 tutoring for their children and qualified, passionate educators right in their neighborhood.
+                </p>
+
+                <div class="d-grid d-sm-flex gap-3 justify-content-center mb-4">
+                    <a asp-controller="Account" asp-action="Register" asp-route-role="Parent" class="btn btn-primary btn-lg rounded-pill px-4 py-3 fw-semibold shadow">
+                        <i class="bi bi-search me-2"></i> Find a Tutor for My Child
+                    </a>
+                    <a asp-controller="Account" asp-action="Register" asp-route-role="Teacher" class="btn btn-outline-light btn-lg rounded-pill px-4 py-3 fw-semibold">
+                        <i class="bi bi-briefcase me-2"></i> Register as a Tutor
+                    </a>
+                </div>
+
+                <div class="d-flex flex-wrap align-items-center justify-content-center gap-3 gap-md-4 pt-1 text-white-50 small mb-5">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-check-circle-fill text-success"></i>
+                        <span>Direct Parent Contact</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-check-circle-fill text-success"></i>
+                        <span>Zero Middleman Fees</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-check-circle-fill text-success"></i>
+                        <span>100% Free to Post</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Value Highlights Strip -->
+        <div class="row g-3 justify-content-center text-start mt-1">
+            <div class="col-6 col-lg-3">
+                <div class="hero-highlight-card p-3 h-100 d-flex align-items-center gap-3">
+                    <div class="rounded-3 bg-primary bg-opacity-25 text-primary-accent d-flex align-items-center justify-content-center flex-shrink-0" style="width: 42px; height: 42px;">
+                        <i class="bi bi-person-check-fill fs-5"></i>
+                    </div>
+                    <div>
+                        <div class="text-white fw-semibold small">Personalized 1-on-1</div>
+                        <div class="text-white-50" style="font-size: 0.78rem;">Tailored pace &amp; attention</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="hero-highlight-card p-3 h-100 d-flex align-items-center gap-3">
+                    <div class="rounded-3 bg-success bg-opacity-25 text-success d-flex align-items-center justify-content-center flex-shrink-0" style="width: 42px; height: 42px;">
+                        <i class="bi bi-geo-alt-fill fs-5"></i>
+                    </div>
+                    <div>
+                        <div class="text-white fw-semibold small">Nearby Educators</div>
+                        <div class="text-white-50" style="font-size: 0.78rem;">Matched by locality</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="hero-highlight-card p-3 h-100 d-flex align-items-center gap-3">
+                    <div class="rounded-3 bg-info bg-opacity-25 text-info d-flex align-items-center justify-content-center flex-shrink-0" style="width: 42px; height: 42px;">
+                        <i class="bi bi-book-half fs-5"></i>
+                    </div>
+                    <div>
+                        <div class="text-white fw-semibold small">All Classes &amp; Boards</div>
+                        <div class="text-white-50" style="font-size: 0.78rem;">CBSE, ICSE, State &amp; more</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="hero-highlight-card p-3 h-100 d-flex align-items-center gap-3">
+                    <div class="rounded-3 bg-warning bg-opacity-25 text-warning d-flex align-items-center justify-content-center flex-shrink-0" style="width: 42px; height: 42px;">
+                        <i class="bi bi-shield-lock-fill fs-5"></i>
+                    </div>
+                    <div>
+                        <div class="text-white fw-semibold small">Privacy Protected</div>
+                        <div class="text-white-50" style="font-size: 0.78rem;">Contact shared on approval</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Live Platform Metrics -->
+<section class="py-5 bg-white border-bottom">
+    <div class="container">
+        <div class="row g-4 text-center">
+            <div class="col-6 col-md-3">
+                <div class="stat-card h-100">
+                    <div class="stat-icon bg-primary bg-opacity-10 text-primary mx-auto mb-3">
+                        <i class="bi bi-mortarboard-fill fs-3"></i>
+                    </div>
+                    <h2 class="fw-bold mb-1 display-6">@Model.TotalTutors</h2>
+                    <p class="text-muted small mb-0 fw-medium">Active Home Tutors</p>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-3">
+                <div class="stat-card h-100">
+                    <div class="stat-icon bg-success bg-opacity-10 text-success mx-auto mb-3">
+                        <i class="bi bi-briefcase-fill fs-3"></i>
+                    </div>
+                    <h2 class="fw-bold mb-1 display-6">@Model.OpenQueries</h2>
+                    <p class="text-muted small mb-0 fw-medium">Open Tuition Queries</p>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-3">
+                <div class="stat-card h-100">
+                    <div class="stat-icon bg-info bg-opacity-10 text-info mx-auto mb-3">
+                        <i class="bi bi-people-fill fs-3"></i>
+                    </div>
+                    <h2 class="fw-bold mb-1 display-6">@Model.TotalParents</h2>
+                    <p class="text-muted small mb-0 fw-medium">Registered Parents</p>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-3">
+                <div class="stat-card h-100">
+                    <div class="stat-icon bg-warning bg-opacity-10 text-warning mx-auto mb-3">
+                        <i class="bi bi-send-check-fill fs-3"></i>
+                    </div>
+                    <h2 class="fw-bold mb-1 display-6">@Model.TotalApplications</h2>
+                    <p class="text-muted small mb-0 fw-medium">Total Applications</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section id="how-it-works" class="py-5">
+    <div class="container py-lg-2">
+        <div class="text-center mb-5">
+            <span class="text-primary fw-bold text-uppercase small tracking-wide">Simple &amp; Transparent</span>
+            <h2 class="fw-bold mt-1">How Home Tuition Connect Works</h2>
+            <p class="text-muted mx-auto" style="max-width: 560px;">A structured 3-step workflow designed to help parents and qualified local tutors connect safely and directly.</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card step-card h-100 border-0 shadow-sm rounded-4 p-4 text-center">
+                    <div class="rounded-circle bg-primary bg-opacity-10 text-primary d-inline-flex align-items-center justify-content-center mx-auto mb-3" style="width: 64px; height: 64px;">
+                        <span class="fs-4 fw-bold">1</span>
+                    </div>
+                    <h5 class="fw-bold mb-2">Parents Post Requirements</h5>
+                    <p class="text-muted small mb-0">Specify the student's class, subjects, locality, preferred schedule, and monthly tuition budget in under two minutes.</p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card step-card h-100 border-0 shadow-sm rounded-4 p-4 text-center">
+                    <div class="rounded-circle bg-warning bg-opacity-10 text-warning d-inline-flex align-items-center justify-content-center mx-auto mb-3" style="width: 64px; height: 64px;">
+                        <span class="fs-4 fw-bold">2</span>
+                    </div>
+                    <h5 class="fw-bold mb-2">Local Tutors Apply</h5>
+                    <p class="text-muted small mb-0">Qualified tutors browse nearby open requirements, filter by subject and area, and submit tailored teaching proposals.</p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card step-card h-100 border-0 shadow-sm rounded-4 p-4 text-center">
+                    <div class="rounded-circle bg-success bg-opacity-10 text-success d-inline-flex align-items-center justify-content-center mx-auto mb-3" style="width: 64px; height: 64px;">
+                        <span class="fs-4 fw-bold">3</span>
+                    </div>
+                    <h5 class="fw-bold mb-2">Direct Acceptance &amp; Connect</h5>
+                    <p class="text-muted small mb-0">Parents review tutor profiles, qualifications, and proposed fees. Accepting an application unlocks direct contact details.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Why Choose Section -->
+<section class="py-5 bg-white border-top">
+    <div class="container py-lg-2">
+        <div class="text-center mb-5">
+            <span class="text-primary fw-bold text-uppercase small tracking-wide">Built for Families &amp; Educators</span>
+            <h2 class="fw-bold mt-1">Why Choose HomeTuitionConnect</h2>
+            <p class="text-muted mx-auto" style="max-width: 580px;">Whether you are looking for dedicated academic support at home or growing your local teaching practice, our platform keeps every step straightforward.</p>
+        </div>
+
+        <div class="row g-4 align-items-stretch">
+            <div class="col-lg-6">
+                <div class="custom-card p-4 p-lg-5 h-100 d-flex flex-column">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="stat-icon bg-primary bg-opacity-10 text-primary flex-shrink-0">
+                            <i class="bi bi-house-heart-fill fs-4"></i>
+                        </div>
+                        <div>
+                            <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill mb-1">For Parents &amp; Students</span>
+                            <h4 class="fw-bold mb-0">Confident Hiring at Your Doorstep</h4>
+                        </div>
+                    </div>
+                    <p class="text-muted small mb-4">Compare applications from local tutors side by side before sharing your phone number or home details.</p>
+                    <ul class="list-unstyled text-muted small d-flex flex-column gap-2 mb-4 flex-grow-1">
+                        <li class="d-flex align-items-start gap-2">
+                            <i class="bi bi-check-circle-fill text-success mt-1"></i>
+                            <span>Post tuition requirements completely free with transparent monthly budgets.</span>
+                        </li>
+                        <li class="d-flex align-items-start gap-2">
+                            <i class="bi bi-check-circle-fill text-success mt-1"></i>
+                            <span>Review tutor qualifications, teaching experience, and subject expertise before accepting.</span>
+                        </li>
+                        <li class="d-flex align-items-start gap-2">
+                            <i class="bi bi-check-circle-fill text-success mt-1"></i>
+                            <span>Your contact details stay private until you explicitly approve a tutor application.</span>
+                        </li>
+                    </ul>
+                    <div>
+                        <a asp-controller="Account" asp-action="Register" asp-route-role="Parent" class="btn btn-primary rounded-pill px-4 fw-semibold">
+                            Post a Tuition Requirement <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="custom-card p-4 p-lg-5 h-100 d-flex flex-column">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="stat-icon bg-success bg-opacity-10 text-success flex-shrink-0">
+                            <i class="bi bi-mortarboard-fill fs-4"></i>
+                        </div>
+                        <div>
+                            <span class="badge bg-success bg-opacity-10 text-success rounded-pill mb-1">For Home Tutors</span>
+                            <h4 class="fw-bold mb-0">Grow Your Local Teaching Schedule</h4>
+                        </div>
+                    </div>
+                    <p class="text-muted small mb-4">Connect directly with verified parents looking for home tuition in your preferred subjects and neighborhoods.</p>
+                    <ul class="list-unstyled text-muted small d-flex flex-column gap-2 mb-4 flex-grow-1">
+                        <li class="d-flex align-items-start gap-2">
+                            <i class="bi bi-check-circle-fill text-success mt-1"></i>
+                            <span>Browse live student queries matched to your subjects, class levels, and locality.</span>
+                        </li>
+                        <li class="d-flex align-items-start gap-2">
+                            <i class="bi bi-check-circle-fill text-success mt-1"></i>
+                            <span>Submit personalized proposals with your availability and monthly fee expectations.</span>
+                        </li>
+                        <li class="d-flex align-items-start gap-2">
+                            <i class="bi bi-check-circle-fill text-success mt-1"></i>
+                            <span>Keep 100% of your tutoring earnings with zero commissions or agency deductions.</span>
+                        </li>
+                    </ul>
+                    <div>
+                        <a asp-controller="Account" asp-action="Register" asp-route-role="Teacher" class="btn btn-outline-primary rounded-pill px-4 fw-semibold">
+                            Create Your Tutor Profile <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Open Queries -->
+@if (Model.FeaturedQueries != null && Model.FeaturedQueries.Any())
+{
+    <section id="open-queries" class="py-5 border-top">
+        <div class="container py-lg-2">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                <div>
+                    <span class="text-primary fw-bold text-uppercase small tracking-wide">Live Opportunities</span>
+                    <h3 class="fw-bold mb-1 mt-1">Recent Open Tuition Requirements</h3>
+                    <p class="text-muted small mb-0">Explore latest requirements posted by parents in need of qualified local tutors.</p>
+                </div>
+                <a asp-controller="Account" asp-action="Register" asp-route-role="Teacher" class="btn btn-outline-primary rounded-pill px-4 btn-sm fw-semibold">
+                    Apply to These Queries <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+
+            <div class="row g-4">
+                @foreach (var q in Model.FeaturedQueries)
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card custom-card query-card h-100 p-4">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <span class="badge badge-status-open px-2 py-1 rounded-pill small">
+                                    <i class="bi bi-dot"></i> @q.Status
+                                </span>
+                                <span class="text-success fw-bold">₹@q.Budget.ToString("N0")/mo</span>
+                            </div>
+
+                            <h5 class="fw-bold mb-1 text-dark">@q.Class</h5>
+                            <p class="text-primary fw-semibold small mb-2">
+                                <i class="bi bi-book me-1"></i> @q.Subject
+                            </p>
+
+                            <p class="text-muted small mb-3 flex-grow-1">
+                                @(string.IsNullOrWhiteSpace(q.Description) ? "Looking for dedicated tutoring assistance." : (q.Description.Length > 90 ? q.Description.Substring(0, 87) + "..." : q.Description))
+                            </p>
+
+                            <div class="border-top pt-3 text-muted small">
+                                <div class="d-flex align-items-center gap-2 mb-1">
+                                    <i class="bi bi-geo-alt-fill text-danger"></i>
+                                    <span>@q.Location</span>
+                                </div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <i class="bi bi-clock-fill text-secondary"></i>
+                                    <span>@q.PreferredTime</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+<!-- Bottom CTA Section -->
+<section class="cta-banner text-white py-5">
+    <div class="container py-2 text-center">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <h2 class="fw-bold mb-3">Ready to Connect with the Right Tutor?</h2>
+                <p class="text-white-50 mb-4">Join parents and educators across your locality using HomeTuitionConnect for reliable, personalized home learning.</p>
+                <div class="d-grid d-sm-flex gap-3 justify-content-center">
+                    <a asp-controller="Account" asp-action="Register" asp-route-role="Parent" class="btn btn-primary btn-lg rounded-pill px-4 fw-semibold shadow-sm">
+                        <i class="bi bi-search me-2"></i> Find a Tutor for My Child
+                    </a>
+                    <a asp-controller="Account" asp-action="Register" asp-route-role="Teacher" class="btn btn-outline-light btn-lg rounded-pill px-4 fw-semibold">
+                        <i class="bi bi-briefcase me-2"></i> Register as a Tutor
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

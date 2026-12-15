@@ -1,0 +1,166 @@
+@model HomeTuitionConnect.Models.ViewModels.RegisterViewModel
+@{
+    ViewData["Title"] = "Create Account";
+}
+
+<div class="container py-5">
+    <div class="auth-card-wide">
+        <div class="card border-0 shadow rounded-4 overflow-hidden bg-white">
+            <div class="card-header bg-dark-navy text-white text-center py-4 border-0">
+                <div class="brand-icon bg-primary text-white rounded-3 d-inline-flex align-items-center justify-content-center mb-2">
+                    <i class="bi bi-mortarboard-fill fs-5"></i>
+                </div>
+                <h4 class="fw-bold mb-1">Create an Account</h4>
+                <p class="text-white-50 small mb-0">Join Home Tuition Connect as a Parent or Tutor</p>
+            </div>
+
+            <div class="card-body p-4 p-md-5">
+                <form asp-action="Register" method="post" id="registerForm">
+                    @Html.AntiForgeryToken()
+
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger small py-2" role="alert"></div>
+
+                    <!-- Step 1: Role Selection -->
+                    <div class="mb-4 p-3 bg-light rounded-3 border">
+                        <label asp-for="Role" class="form-label fw-bold text-dark small text-uppercase mb-2">
+                            <i class="bi bi-person-check-fill text-primary me-1"></i> I want to register as:
+                        </label>
+                        <select asp-for="Role" id="roleSelect" class="form-select form-select-lg fw-semibold">
+                            <option value="Parent">Parent (Looking for a Home Tutor for my child)</option>
+                            <option value="Teacher">Teacher / Tutor (Offering home tutoring services)</option>
+                        </select>
+                        <span asp-validation-for="Role" class="text-danger small"></span>
+                    </div>
+
+                    <!-- Step 2: Basic Account Details -->
+                    <h6 class="fw-bold text-secondary text-uppercase small tracking-wide mb-3">
+                        <i class="bi bi-person-badge me-1"></i> Account Credentials
+                    </h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label asp-for="Name" class="form-label fw-semibold small text-muted">Full Name *</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light text-muted"><i class="bi bi-person"></i></span>
+                                <input asp-for="Name" class="form-control" placeholder="e.g. Ramesh Kumar" />
+                            </div>
+                            <span asp-validation-for="Name" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Email" class="form-label fw-semibold small text-muted">Email Address *</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light text-muted"><i class="bi bi-envelope"></i></span>
+                                <input asp-for="Email" class="form-control" placeholder="name@example.com" />
+                            </div>
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Phone" class="form-label fw-semibold small text-muted">Phone Number *</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light text-muted"><i class="bi bi-telephone"></i></span>
+                                <input asp-for="Phone" class="form-control" placeholder="+91 98765 43210" />
+                            </div>
+                            <span asp-validation-for="Phone" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Password" class="form-label fw-semibold small text-muted">Password *</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light text-muted"><i class="bi bi-lock"></i></span>
+                                <input asp-for="Password" class="form-control" placeholder="Min. 6 characters" />
+                            </div>
+                            <span asp-validation-for="Password" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="ConfirmPassword" class="form-label fw-semibold small text-muted">Confirm Password *</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light text-muted"><i class="bi bi-lock-fill"></i></span>
+                                <input asp-for="ConfirmPassword" class="form-control" placeholder="Re-type password" />
+                            </div>
+                            <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <!-- Step 3A: Parent Specific Fields -->
+                    <div id="parentFieldsSection" class="mb-4">
+                        <div class="border-top pt-3">
+                            <h6 class="fw-bold text-primary text-uppercase small tracking-wide mb-3">
+                                <i class="bi bi-house-door me-1"></i> Parent Profile Details
+                            </h6>
+                            <div class="mb-3">
+                                <label asp-for="Address" class="form-label fw-semibold small text-muted">Residential Address / Locality *</label>
+                                <textarea asp-for="Address" class="form-control" rows="2" placeholder="e.g. House No. 204, Green Avenue, Sector 21, Gurugram"></textarea>
+                                <span asp-validation-for="Address" class="text-danger small"></span>
+                                <div class="form-text small">Your exact address is kept private and only revealed to a tutor once you accept their application.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3B: Teacher Specific Fields -->
+                    <div id="teacherFieldsSection" class="mb-4" style="display: none;">
+                        <div class="border-top pt-3">
+                            <h6 class="fw-bold text-warning text-dark text-uppercase small tracking-wide mb-3">
+                                <i class="bi bi-mortarboard me-1"></i> Tutor Qualifications & Preferences
+                            </h6>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label asp-for="Qualification" class="form-label fw-semibold small text-muted">Highest Qualification *</label>
+                                    <input asp-for="Qualification" class="form-control" placeholder="e.g. M.Sc Mathematics, B.Ed" />
+                                    <span asp-validation-for="Qualification" class="text-danger small"></span>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label asp-for="Subjects" class="form-label fw-semibold small text-muted">Subjects Offered *</label>
+                                    <input asp-for="Subjects" class="form-control" placeholder="e.g. Mathematics, Physics, Chemistry" />
+                                    <span asp-validation-for="Subjects" class="text-danger small"></span>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label asp-for="Experience" class="form-label fw-semibold small text-muted">Teaching Experience *</label>
+                                    <input asp-for="Experience" class="form-control" placeholder="e.g. 4 Years (CBSE / ICSE Board)" />
+                                    <span asp-validation-for="Experience" class="text-danger small"></span>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label asp-for="Location" class="form-label fw-semibold small text-muted">Preferred Teaching Locations / Areas *</label>
+                                    <input asp-for="Location" class="form-control" placeholder="e.g. South Delhi, Noida, Gurugram" />
+                                    <span asp-validation-for="Location" class="text-danger small"></span>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label asp-for="Fees" class="form-label fw-semibold small text-muted">Expected Monthly Fees (₹) *</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light">₹</span>
+                                        <input asp-for="Fees" class="form-control" type="number" step="100" placeholder="e.g. 8000" />
+                                    </div>
+                                    <span asp-validation-for="Fees" class="text-danger small"></span>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label asp-for="Availability" class="form-label fw-semibold small text-muted">Teaching Availability *</label>
+                                    <input asp-for="Availability" class="form-control" placeholder="e.g. Weekdays 4 PM - 8 PM, Weekends" />
+                                    <span asp-validation-for="Availability" class="text-danger small"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-3 rounded-pill fw-semibold shadow-sm mt-3">
+                        <i class="bi bi-check-circle-fill me-1"></i> Complete Registration
+                    </button>
+
+                    <div class="text-center small text-muted mt-3">
+                        Already have an account? 
+                        <a asp-action="Login" class="text-primary text-decoration-none fw-semibold">Sign in here</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,289 @@
+﻿@using System.Security.Claims
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Home Tuition Connect</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Site Styles -->
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+    <!-- Navigation Bar -->
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark-navy shadow-sm sticky-top">
+            <div class="container">
+                <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" asp-area="" asp-controller="Home" asp-action="Index">
+                    <div class="brand-icon bg-primary text-white rounded-3 d-flex align-items-center justify-content-center">
+                        <i class="bi bi-mortarboard-fill fs-5"></i>
+                    </div>
+                    <span>HomeTuition<span class="text-primary-accent">Connect</span></span>
+                </a>
+                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain" aria-controls="navbarMain" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="navbarMain">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            <a class="nav-link text-white-50 hover-white px-3" asp-controller="Home" asp-action="Index">
+                                <i class="bi bi-house-door me-1"></i> Home
+                            </a>
+                        </li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            @if (User.IsInRole("Parent"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-white-50 hover-white px-3" asp-controller="Parent" asp-action="Dashboard">
+                                        <i class="bi bi-grid-1x2-fill me-1 text-primary-accent"></i> Parent Dashboard
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-white-50 hover-white px-3" asp-controller="Parent" asp-action="PostQuery">
+                                        <i class="bi bi-plus-circle-fill me-1 text-success"></i> Post Tuition Query
+                                    </a>
+                                </li>
+                            }
+                            else if (User.IsInRole("Teacher"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-white-50 hover-white px-3" asp-controller="Teacher" asp-action="Dashboard">
+                                        <i class="bi bi-search me-1 text-info"></i> Browse Queries & Dashboard
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-white-50 hover-white px-3" asp-controller="Teacher" asp-action="Profile">
+                                        <i class="bi bi-person-badge-fill me-1 text-warning"></i> Tutor Profile
+                                    </a>
+                                </li>
+                            }
+                            else if (User.IsInRole("Admin"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-white-50 hover-white px-3" asp-controller="Admin" asp-action="Dashboard">
+                                        <i class="bi bi-shield-check me-1 text-danger"></i> Admin Dashboard
+                                    </a>
+                                </li>
+                            }
+                        }
+                    </ul>
+
+                    <div class="d-flex flex-wrap align-items-center gap-2 gap-sm-3 mt-2 mt-lg-0">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            var role = User.FindFirstValue(ClaimTypes.Role);
+                            var roleBadgeClass = role switch
+                            {
+                                "Admin" => "bg-danger text-white",
+                                "Teacher" => "bg-warning text-dark",
+                                "Parent" => "bg-primary text-white",
+                                _ => "bg-secondary text-white"
+                            };
+
+                            <div class="d-flex align-items-center gap-2 user-pill px-3 py-1 bg-white bg-opacity-10 rounded-pill border border-white border-opacity-10 text-white">
+                                <i class="bi bi-person-circle fs-5 text-white-50"></i>
+                                <span class="fw-semibold small">@User.Identity.Name</span>
+                                <span class="badge @roleBadgeClass px-2 py-1 rounded-pill small">@role</span>
+                            </div>
+
+                            <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline m-0">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-outline-light btn-sm rounded-pill px-3">
+                                    <i class="bi bi-box-arrow-right me-1"></i> Logout
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <a asp-controller="Account" asp-action="Login" class="btn btn-outline-light btn-sm rounded-pill px-3">
+                                <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
+                            </a>
+                            <a asp-controller="Account" asp-action="Register" class="btn btn-primary btn-sm rounded-pill px-3 shadow-sm">
+                                <i class="bi bi-person-plus-fill me-1"></i> Get Started
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Global Dismissible Alerts -->
+    <main role="main" class="flex-grow-1">
+        @if (TempData["SuccessMessage"] != null || TempData["ErrorMessage"] != null)
+        {
+            <div class="container mt-3">
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show shadow-sm border-0 d-flex align-items-center" role="alert">
+                        <i class="bi bi-check-circle-fill fs-5 me-2 text-success"></i>
+                        <div>@TempData["SuccessMessage"]</div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+                @if (TempData["ErrorMessage"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show shadow-sm border-0 d-flex align-items-center" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill fs-5 me-2 text-danger"></i>
+                        <div>@TempData["ErrorMessage"]</div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+            </div>
+        }
+
+        @RenderBody()
+    </main>
+
+    <!-- Commercial Footer -->
+    <footer class="bg-dark-navy text-white-50 pt-5 pb-4 mt-auto border-top border-secondary border-opacity-25">
+        <div class="container">
+            <div class="row gy-4 pb-4 border-bottom border-secondary border-opacity-25">
+                <div class="col-lg-5">
+                    <a class="d-inline-flex align-items-center gap-2 fw-bold text-white text-decoration-none mb-2" asp-area="" asp-controller="Home" asp-action="Index">
+                        <div class="brand-icon bg-primary text-white rounded-3 d-flex align-items-center justify-content-center">
+                            <i class="bi bi-mortarboard-fill fs-5"></i>
+                        </div>
+                        <span class="fs-5">HomeTuition<span class="text-primary-accent">Connect</span></span>
+                    </a>
+                    <p class="small text-white-50 mb-3" style="max-width: 380px;">
+                        Empowering student success by connecting families directly with qualified, verified local home tutors across every subject and grade level.
+                    </p>
+                    <div class="d-inline-flex align-items-center gap-2 small text-light">
+                        <i class="bi bi-shield-check text-success"></i>
+                        <span>Direct &amp; Commission-Free Connections</span>
+                    </div>
+                </div>
+
+                <div class="col-6 col-md-3 col-lg-3">
+                    <h6 class="text-white fw-semibold small text-uppercase tracking-wide mb-3">Platform</h6>
+                    <ul class="list-unstyled small d-flex flex-column gap-2 mb-0">
+                        <li>
+                            <a asp-controller="Home" asp-action="Index" class="footer-link">Home</a>
+                        </li>
+                        <li>
+                            <a asp-controller="Account" asp-action="Register" asp-route-role="Parent" class="footer-link">Find a Tutor</a>
+                        </li>
+                        <li>
+                            <a asp-controller="Account" asp-action="Register" asp-route-role="Teacher" class="footer-link">Register as a Tutor</a>
+                        </li>
+                        <li>
+                            <a asp-controller="Account" asp-action="Login" class="footer-link">Sign In</a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="col-6 col-md-3 col-lg-4">
+                    <h6 class="text-white fw-semibold small text-uppercase tracking-wide mb-3">Company &amp; Legal</h6>
+                    <ul class="list-unstyled small d-flex flex-column gap-2 mb-0">
+                        <li>
+                            <a href="#aboutUsModal" data-bs-toggle="modal" data-bs-target="#aboutUsModal" class="footer-link">About Us</a>
+                        </li>
+                        <li>
+                            <a href="#contactModal" data-bs-toggle="modal" data-bs-target="#contactModal" class="footer-link">Contact</a>
+                        </li>
+                        <li>
+                            <a href="#privacyPolicyModal" data-bs-toggle="modal" data-bs-target="#privacyPolicyModal" class="footer-link">Privacy Policy</a>
+                        </li>
+                        <li>
+                            <a href="#termsModal" data-bs-toggle="modal" data-bs-target="#termsModal" class="footer-link">Terms &amp; Conditions</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 pt-3 small text-secondary">
+                <span>&copy; @DateTime.Now.Year HomeTuitionConnect. All rights reserved.</span>
+                <span>Personalized 1-on-1 Local Home Tutoring</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Company & Legal Information Modals -->
+    <div class="modal fade" id="aboutUsModal" tabindex="-1" aria-labelledby="aboutUsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow rounded-4">
+                <div class="modal-header border-bottom">
+                    <h5 class="modal-title fw-bold" id="aboutUsModalLabel">
+                        <i class="bi bi-mortarboard-fill text-primary me-2"></i>About HomeTuitionConnect
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-muted small lh-lg">
+                    <p>HomeTuitionConnect is dedicated to making personalized 1-on-1 home education accessible, transparent, and trustworthy for families and local educators.</p>
+                    <p class="mb-0">Parents can post specific learning needs for free, review applications from qualified tutors in their neighborhood, and connect directly without agency fees or middlemen.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="contactModal" tabindex="-1" aria-labelledby="contactModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow rounded-4">
+                <div class="modal-header border-bottom">
+                    <h5 class="modal-title fw-bold" id="contactModalLabel">
+                        <i class="bi bi-envelope-fill text-primary me-2"></i>Contact Support
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-muted small lh-lg">
+                    <p>Have questions about posting a tuition requirement, managing your tutor profile, or using your account? Reach out to our support team:</p>
+                    <ul class="list-unstyled mb-0 d-flex flex-column gap-2">
+                        <li><i class="bi bi-envelope text-primary me-2"></i><strong>Email:</strong> support@hometuitionconnect.com</li>
+                        <li><i class="bi bi-clock text-primary me-2"></i><strong>Support Hours:</strong> Monday – Saturday, 9:00 AM – 7:00 PM</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="privacyPolicyModal" tabindex="-1" aria-labelledby="privacyPolicyModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow rounded-4">
+                <div class="modal-header border-bottom">
+                    <h5 class="modal-title fw-bold" id="privacyPolicyModalLabel">
+                        <i class="bi bi-shield-lock-fill text-primary me-2"></i>Privacy Policy
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-muted small lh-lg">
+                    <p>We respect your privacy and safeguard personal information shared on HomeTuitionConnect.</p>
+                    <p class="mb-0">Parent phone numbers and direct contact details remain hidden from public listings and pending applications, and are shared only with a tutor whose application you explicitly accept.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="termsModal" tabindex="-1" aria-labelledby="termsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow rounded-4">
+                <div class="modal-header border-bottom">
+                    <h5 class="modal-title fw-bold" id="termsModalLabel">
+                        <i class="bi bi-file-text-fill text-primary me-2"></i>Terms &amp; Conditions
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-muted small lh-lg">
+                    <p>HomeTuitionConnect provides a marketplace connecting parents and independent home tutors directly. Users are responsible for providing accurate profile details, qualifications, and tuition requirements.</p>
+                    <p class="mb-0">Scheduling, trial classes, and fee settlements take place directly between parents and accepted tutors in accordance with mutually agreed terms.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- jQuery & Bootstrap 5 Bundle JS CDN -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

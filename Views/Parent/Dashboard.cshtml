@@ -1,0 +1,296 @@
+@model HomeTuitionConnect.Models.ViewModels.ParentDashboardViewModel
+@{
+    ViewData["Title"] = "Parent Dashboard";
+}
+
+<div class="container py-4">
+    <!-- Header Banner -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="badge bg-primary px-3 py-1 rounded-pill">Parent Portal</span>
+                <span class="text-muted small">Welcome back,</span>
+            </div>
+            <h2 class="fw-bold mb-1 text-dark">@Model.ParentUser.Name</h2>
+            <p class="text-muted small mb-0">
+                <i class="bi bi-geo-alt-fill text-danger me-1"></i> @Model.ParentProfile.Address
+                <span class="mx-2 text-muted">|</span>
+                <i class="bi bi-telephone-fill text-secondary me-1"></i> @Model.ParentUser.Phone
+            </p>
+        </div>
+        <div class="mt-3 mt-md-0">
+            <a asp-action="PostQuery" class="btn btn-primary rounded-pill px-4 shadow-sm">
+                <i class="bi bi-plus-circle-fill me-1"></i> Post New Tuition Query
+            </a>
+        </div>
+    </div>
+
+    <!-- Metrics Cards -->
+    <div class="row g-3 mb-5">
+        <div class="col-6 col-lg">
+            <div class="stat-card h-100">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-muted small fw-semibold text-uppercase">Total Posted</span>
+                        <h3 class="fw-bold mb-0 mt-1">@Model.TotalQueriesCount</h3>
+                    </div>
+                    <div class="stat-icon bg-secondary bg-opacity-10 text-secondary">
+                        <i class="bi bi-journal-text fs-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg">
+            <div class="stat-card h-100">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-muted small fw-semibold text-uppercase">Open Queries</span>
+                        <h3 class="fw-bold mb-0 mt-1 text-success">@Model.OpenQueriesCount</h3>
+                    </div>
+                    <div class="stat-icon bg-success bg-opacity-10 text-success">
+                        <i class="bi bi-broadcast fs-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg">
+            <div class="stat-card h-100">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-muted small fw-semibold text-uppercase">Assigned</span>
+                        <h3 class="fw-bold mb-0 mt-1 text-primary">@Model.AssignedQueriesCount</h3>
+                    </div>
+                    <div class="stat-icon bg-primary bg-opacity-10 text-primary">
+                        <i class="bi bi-check2-all fs-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg">
+            <div class="stat-card h-100">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-muted small fw-semibold text-uppercase">Closed</span>
+                        <h3 class="fw-bold mb-0 mt-1 text-secondary">@Model.ClosedQueriesCount</h3>
+                    </div>
+                    <div class="stat-icon bg-dark bg-opacity-10 text-dark">
+                        <i class="bi bi-archive-fill fs-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg">
+            <div class="stat-card h-100">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-muted small fw-semibold text-uppercase">Applications</span>
+                        <h3 class="fw-bold mb-0 mt-1 text-warning text-dark">@Model.TotalApplicationsReceived</h3>
+                    </div>
+                    <div class="stat-icon bg-warning bg-opacity-10 text-warning">
+                        <i class="bi bi-inbox-fill fs-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Posted Queries & Applications List -->
+    <div class="mb-4">
+        <h4 class="fw-bold mb-1">My Tuition Requirements</h4>
+        <p class="text-muted small mb-4">View your posted requirements and review applications submitted by verified local tutors.</p>
+
+        @if (Model.Queries == null || !Model.Queries.Any())
+        {
+            <div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white">
+                <i class="bi bi-journal-plus fs-1 text-muted mb-3"></i>
+                <h5 class="fw-bold text-dark">No Tuition Queries Posted Yet</h5>
+                <p class="text-muted small mb-4">Post your first tuition requirement to start receiving applications from qualified home tutors in your locality.</p>
+                <div>
+                    <a asp-action="PostQuery" class="btn btn-primary rounded-pill px-4">
+                        <i class="bi bi-plus-circle me-1"></i> Post Tuition Query Now
+                    </a>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="d-flex flex-column gap-4">
+                @foreach (var item in Model.Queries)
+                {
+                    var q = item.Query;
+                    var statusBadgeClass = q.Status switch
+                    {
+                        "Open" => "badge-status-open",
+                        "Assigned" => "badge-status-assigned",
+                        "Closed" => "badge-status-closed",
+                        _ => "bg-secondary text-white"
+                    };
+
+                    <div class="card custom-card overflow-hidden">
+                        <!-- Query Header -->
+                        <div class="card-header bg-white p-4 border-bottom">
+                            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+                                <div>
+                                    <div class="d-flex align-items-center gap-2 mb-1">
+                                        <span class="badge @statusBadgeClass px-3 py-1 rounded-pill small fw-semibold">
+                                            Status: @q.Status
+                                        </span>
+                                        <span class="text-muted small">Posted on @q.DatePosted.ToString("dd MMM yyyy, hh:mm tt")</span>
+                                    </div>
+                                    <h4 class="fw-bold mb-1 text-dark">@q.Class - <span class="text-primary">@q.Subject</span></h4>
+                                </div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="fs-5 fw-bold text-success">₹@q.Budget.ToString("N0") <span class="fs-6 text-muted fw-normal">/ month</span></span>
+                                    @if (q.Status == "Open")
+                                    {
+                                        <form asp-action="CloseQuery" method="post" class="d-inline m-0" onsubmit="return confirm('Are you sure you want to close this tuition query? Tutors will no longer be able to apply.');">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="queryId" value="@q.QueryID" />
+                                            <button type="submit" class="btn btn-outline-secondary btn-sm rounded-pill ms-2">
+                                                <i class="bi bi-x-circle me-1"></i> Close Query
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="row g-2 mt-2 pt-2 border-top text-muted small">
+                                <div class="col-md-4">
+                                    <i class="bi bi-geo-alt-fill text-danger me-1"></i> <strong>Locality:</strong> @q.Location
+                                </div>
+                                <div class="col-md-4">
+                                    <i class="bi bi-clock-fill text-secondary me-1"></i> <strong>Preferred Time:</strong> @q.PreferredTime
+                                </div>
+                                <div class="col-md-4">
+                                    <i class="bi bi-people-fill text-primary me-1"></i> <strong>Applications:</strong> @item.Applications.Count applicant(s)
+                                </div>
+                            </div>
+
+                            @if (!string.IsNullOrWhiteSpace(q.Description))
+                            {
+                                <div class="mt-3 p-3 bg-light rounded-3 small text-dark">
+                                    <strong>Description / Student Details:</strong> @q.Description
+                                </div>
+                            }
+                        </div>
+
+                        <!-- Incoming Applications Section -->
+                        <div class="card-body p-4 bg-light bg-opacity-50">
+                            <h6 class="fw-bold text-uppercase small text-secondary tracking-wide mb-3">
+                                <i class="bi bi-inbox-fill text-primary me-1"></i> Tutor Applications Received (@item.Applications.Count)
+                            </h6>
+
+                            @if (!item.Applications.Any())
+                            {
+                                <div class="p-3 bg-white rounded-3 border text-center text-muted small">
+                                    <i class="bi bi-hourglass-split me-1"></i> No applications received yet for this requirement. Tutors are being notified!
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="d-flex flex-column gap-3">
+                                    @foreach (var app in item.Applications)
+                                    {
+                                        var appStatusClass = app.Status switch
+                                        {
+                                            "Accepted" => "badge-status-accepted",
+                                            "Rejected" => "badge-status-rejected",
+                                            _ => "badge-status-pending"
+                                        };
+
+                                        <div class="card border rounded-3 p-3 bg-white shadow-sm">
+                                            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                                                <div>
+                                                    <div class="d-flex align-items-center gap-2">
+                                                        <h5 class="fw-bold mb-0 text-dark">@app.TeacherName</h5>
+                                                        <span class="badge @appStatusClass px-2 py-1 rounded-pill small">
+                                                            @app.Status
+                                                        </span>
+                                                    </div>
+                                                    <div class="text-muted small mt-1">
+                                                        <span class="text-primary fw-medium"><i class="bi bi-mortarboard me-1"></i>@app.Qualification</span>
+                                                        <span class="mx-2">|</span>
+                                                        <span><i class="bi bi-award me-1"></i>@app.Experience Experience</span>
+                                                        <span class="mx-2">|</span>
+                                                        <span><i class="bi bi-geo-alt me-1"></i>@app.Location</span>
+                                                    </div>
+                                                </div>
+
+                                                <div class="text-end">
+                                                    <div class="fw-bold text-dark">Expected Fees: ₹@app.Fees.ToString("N0")/mo</div>
+                                                    <div class="text-muted small">Applied on @app.AppliedDate.ToString("dd MMM yyyy")</div>
+                                                </div>
+                                            </div>
+
+                                            <div class="row g-2 mb-2 p-2 bg-light rounded text-muted small">
+                                                <div class="col-md-6">
+                                                    <strong>Subjects:</strong> @app.Subjects
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <strong>Availability:</strong> @app.Availability
+                                                </div>
+                                            </div>
+
+                                            <div class="mb-3 p-3 border-start border-3 border-primary bg-light rounded-end small text-dark">
+                                                <strong>Tutor's Proposal Pitch:</strong>
+                                                <div class="mt-1">@app.Message</div>
+                                            </div>
+
+                                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top">
+                                                <div class="d-flex align-items-center gap-3">
+                                                    <span class="badge bg-light text-dark border px-3 py-2">
+                                                        <i class="bi bi-telephone-fill text-success me-1"></i> Tutor Contact: <strong>@app.TeacherPhone</strong>
+                                                    </span>
+                                                    <span class="text-muted small">
+                                                        <i class="bi bi-envelope-fill me-1"></i> @app.TeacherEmail
+                                                    </span>
+                                                </div>
+
+                                                <div class="d-flex gap-2">
+                                                    @if (app.Status == "Pending")
+                                                    {
+                                                        <form asp-action="AcceptApplication" method="post" class="d-inline m-0" onsubmit="return confirm('Accept this tutor? This will assign the query and reject other pending applications.');">
+                                                            @Html.AntiForgeryToken()
+                                                            <input type="hidden" name="applicationId" value="@app.ApplicationID" />
+                                                            <button type="submit" class="btn btn-success btn-sm rounded-pill px-3">
+                                                                <i class="bi bi-check-circle-fill me-1"></i> Accept Tutor
+                                                            </button>
+                                                        </form>
+
+                                                        <form asp-action="RejectApplication" method="post" class="d-inline m-0" onsubmit="return confirm('Reject this application?');">
+                                                            @Html.AntiForgeryToken()
+                                                            <input type="hidden" name="applicationId" value="@app.ApplicationID" />
+                                                            <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3">
+                                                                <i class="bi bi-x-circle me-1"></i> Reject
+                                                            </button>
+                                                        </form>
+                                                    }
+                                                    else if (app.Status == "Accepted")
+                                                    {
+                                                        <span class="badge bg-success-subtle text-success border border-success px-3 py-2 rounded-pill fw-semibold">
+                                                            <i class="bi bi-check-circle-fill me-1"></i> Tutor Accepted & Confirmed
+                                                        </span>
+                                                    }
+                                                    else if (app.Status == "Rejected")
+                                                    {
+                                                        <span class="badge bg-danger-subtle text-danger border border-danger px-3 py-2 rounded-pill">
+                                                            <i class="bi bi-x-circle-fill me-1"></i> Application Rejected
+                                                        </span>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
