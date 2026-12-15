@@ -22,6 +22,24 @@ namespace HomeTuitionConnect.Data
         {
             _connectionString = configuration.GetConnectionString("DefaultConnection") 
                 ?? "Data Source=HomeTuitionConnect.db;Foreign Keys=True;Cache=Shared;";
+            EnsureDatabaseDirectoryExists(_connectionString);
+        }
+
+        private static void EnsureDatabaseDirectoryExists(string connectionString)
+        {
+            var csBuilder = new SqliteConnectionStringBuilder(connectionString);
+            if (csBuilder.Mode == SqliteOpenMode.Memory ||
+                string.IsNullOrWhiteSpace(csBuilder.DataSource) ||
+                csBuilder.DataSource == ":memory:")
+            {
+                return;
+            }
+
+            var directory = Path.GetDirectoryName(csBuilder.DataSource);
+            if (!string.IsNullOrWhiteSpace(directory))
+            {
+                Directory.CreateDirectory(directory);
+            }
         }
 
         public string ConnectionString => _connectionString;
